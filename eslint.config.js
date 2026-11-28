@@ -23,6 +23,10 @@ export const defaultESLintIgnores = [
 ]
 
 export default [
+  // Next.js writes the dev app's compiled bundles to dev/.next. Linting those
+  // generated files makes `pnpm lint` run for minutes, so the directory is
+  // excluded wherever it appears. An object with only `ignores` applies globally.
+  { ignores: ['**/.next/'] },
   ...payloadEsLintConfig,
   {
     rules: {
