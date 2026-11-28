@@ -8,9 +8,10 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 const nextConfig = {
   // Next 16 otherwise writes an AGENTS.md into dev/ on every `next dev` start.
   agentRules: false,
-  // The extensionAlias below is what resolves the plugin source's `./x.js`
-  // import specifiers to their `.ts` files. Turbopack has no equivalent, so
-  // the `dev` script runs Next with `--webpack`.
+  // Only used when Next runs with `--webpack`: resolves the plugin source's
+  // `./x.js` import specifiers to their `.ts` files. Turbopack, the default
+  // bundler, does the same on its own because dev/tsconfig.json uses NodeNext
+  // module resolution.
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {
       '.cjs': ['.cts', '.cjs'],

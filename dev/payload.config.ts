@@ -7,7 +7,7 @@ import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
-import {seed} from "./seed"
+import {seed} from "./seed.js"
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
