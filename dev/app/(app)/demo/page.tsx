@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
-import {ClientPushManager} from "../../../../src/client/push-manager"
+import {ClientPushManager} from "../../../../src/client/push-manager.js"
 
 // Available channels (should match the configuration in payload.config.ts)
 const AVAILABLE_CHANNELS = [

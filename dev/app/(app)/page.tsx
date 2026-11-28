@@ -1,4 +1,10 @@
-import Link from 'next/link'
+import LinkImport from 'next/link.js'
+
+// next/link is a CommonJS module. Under the NodeNext resolution this app's
+// tsconfig uses, TypeScript types its default import as the whole module
+// (with the component on `.default`), while the bundler hands over the
+// component itself, so pick whichever of the two is present.
+const Link = 'default' in LinkImport ? LinkImport.default : LinkImport
 
 export default function HomePage() {
   return (
