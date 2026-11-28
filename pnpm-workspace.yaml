@@ -13,8 +13,7 @@ packages:
 overrides:
   # @payloadcms/richtext-lexical > @lexical/headless pins happy-dom 20.
   happy-dom@<21.0.4: ^21.0.4
-  # @payloadcms/db-sqlite and db-postgres > drizzle-kit > @esbuild-kit/* pin
-  # esbuild 0.18.
+  # @payloadcms/db-sqlite > drizzle-kit > @esbuild-kit/* pins esbuild 0.18.
   esbuild@<0.25.0: ^0.25.0
   # @swc/cli > @xhmikosr/bin-wrapper > @xhmikosr/downloader pins file-type 20.
   file-type@>=13.0.0 <21.3.2: ^21.3.2

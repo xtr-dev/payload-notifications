@@ -69,8 +69,6 @@
   "homepage": "https://github.com/xtr-dev/payload-notifications#readme",
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
-    "@payloadcms/db-mongodb": "3.94.2",
-    "@payloadcms/db-postgres": "3.94.2",
     "@payloadcms/db-sqlite": "3.94.2",
     "@payloadcms/eslint-config": "3.9.0",
     "@payloadcms/next": "3.94.2",
@@ -87,7 +85,6 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "16.4.6",
     "graphql": "^16.15.0",
-    "mongodb-memory-server": "10.1.4",
     "next": "16.4.6",
     "open": "^10.2.0",
     "payload": "3.94.2",
