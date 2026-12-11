@@ -259,7 +259,7 @@ Who can see a notification depends on its `audience`:
 The audience is set from the recipient only on create, and only when you leave it out. It does not change when the recipient is removed later.
 
 - **Several users, but not all.** There is no audience for a list or a segment. Create one personal notification per user.
-- **New users and old broadcasts.** A user who signs up today sees every broadcast ever sent, and all of them count as unread. The [unread query](#unread-notifications-and-the-unread-count) shows how to leave out broadcasts from before the user existed. Delete broadcasts you no longer want anyone to see, [read receipts first](#deleting-users-and-notifications).
+- **New users and old broadcasts.** A user who signs up today sees every broadcast ever sent, and all of them count as unread. The [unread query](#unread-notifications-and-the-unread-count) shows how to leave out broadcasts from before the user existed. Delete broadcasts you no longer want anyone to see.
 - **`message`** is a rich text field that uses the `editor` of your Payload config. With Lexical, build the value with a function like `textMessage` from the [quick start](#quick-start). A string is rejected with a `ValidationError`, and the generated `Notification` type requires `version` on every node and `direction`, `format`, `indent` and `version` on the root. With another editor, pass that editor's value (for Slate an array of nodes such as `[{ children: [{ text: 'On its way.' }] }]`) and render it with that editor's tools instead of the Lexical `RichText` component used below.
 - **`channel`** is optional. A value that is not a configured channel id is rejected with a `ValidationError`.
 - **Links.** The collection has no link or URL field. Add one through [`collectionOverrides`](#customizing-collections).
@@ -383,7 +383,7 @@ const { totalDocs: unreadCount } = await payload.count({
 })
 ```
 
-Pass the same `where` to `payload.find` to list the unread notifications. The query loads one read receipt, and sends one id, for every broadcast the user has read. [Deleting old broadcasts](#deleting-old-notifications) and their receipts keeps that number down.
+Pass the same `where` to `payload.find` to list the unread notifications. The query loads one read receipt, and sends one id, for every broadcast the user has read. [Deleting old broadcasts](#deleting-old-notifications) deletes their read receipts and keeps that number down.
 
 To give the browser a badge count, run the same count in a handler in the `endpoints` array of your Payload config: answer 401 when `req.user` is missing, call `unreadWhere(req.payload, req.user)`, and pass `req` in place of `user` to `req.payload.count`.
 
@@ -517,11 +517,9 @@ All four have timestamps. The generated types are `Notification`, `NotificationR
 
 ### Deleting users and notifications
 
-Deleting a user through Payload also deletes their personal notifications, read receipts, channel subscriptions and push subscriptions. This happens in the delete's transaction where the database has transactions. MongoDB has them only as a replica set.
+Deleting a user through Payload also deletes their personal notifications, read receipts, channel subscriptions and push subscriptions. Deleting a notification through Payload also deletes its read receipts. Both happen in the delete's transaction where the database has transactions, so a delete by id that fails there deletes nothing. MongoDB has transactions only as a replica set, and SQLite only when the adapter is given `transactionOptions`.
 
 A user row deleted directly in the database leaves that data behind. Postgres and SQLite then set `recipient` to null, and such a notification stays `audience: 'user'` and visible to admins only. If you rely on the `users` collection Payload adds when you define no auth collection, the clean-up is attached when Payload starts. A dev server that reloads a changed config loses it until you restart the server.
-
-Deleting a broadcast that has read receipts fails on SQLite with `NOT NULL constraint failed: notification_reads.notification_id`. Other databases were not tried. Delete the receipts first, as the example below does.
 
 #### Deleting old notifications
 
@@ -529,8 +527,6 @@ Notifications are kept until you delete them. This removes everything older than
 
 ```typescript
 const cutoff = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString()
-// Read receipts first: on SQLite the delete of a broadcast that still has one fails.
-await payload.delete({ collection: 'notification-reads', where: { 'notification.createdAt': { less_than: cutoff } } })
 const { errors } = await payload.delete({ collection: 'notifications', where: { createdAt: { less_than: cutoff } } })
 // A bulk delete does not throw for a document it could not delete. It lists it in `errors`.
 if (errors.length > 0) payload.logger.error({ errors, msg: 'Some notifications were not deleted' })
@@ -546,7 +542,7 @@ The `/client`, `/rsc` and `/sw.js` entry points are for web push and are listed 
 
 - **No tenant scoping.** A broadcast is visible to every user of `users`.
 - **No retention.** See [Deleting old notifications](#deleting-old-notifications).
-- **A direct database delete of a user skips the clean-up**, and a broadcast with read receipts must lose them before it can be deleted. See [Deleting users and notifications](#deleting-users-and-notifications).
+- **A direct database delete of a user skips the clean-up.** See [Deleting users and notifications](#deleting-users-and-notifications).
 - **`title` and `message` are not localized fields**, and channel names are plain strings.
 - **Channels are stored values.** On Postgres each channel select is an enum, so adding or removing a channel needs a migration. Removing a channel does not delete the notifications and subscriptions that use it.
 - **Filtering on `isRead` in a query** uses the stored flag, see [Unread notifications](#unread-notifications-and-the-unread-count).

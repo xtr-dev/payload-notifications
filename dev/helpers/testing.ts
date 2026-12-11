@@ -33,13 +33,25 @@ const optionalAdapter = async (packageName: string): Promise<Record<string, any>
  * plus the spec name. Query behaviour differs per adapter (Postgres stores
  * select options as enums, MongoDB distinguishes a missing field from an
  * empty array), so a query that passes on SQLite is not proof for the others.
+ *
+ * `sqliteTransactions` turns transactions on for the SQLite file. The SQLite
+ * adapter runs without them unless `transactionOptions` is set, while
+ * Postgres and a MongoDB replica set always have them, so a spec that tests
+ * what a rolled-back operation leaves behind has to ask for them here to
+ * test the same thing on the database CI uses.
  */
-export const testDatabase = async (name: string): Promise<DatabaseAdapterObj> => {
+export const testDatabase = async (
+  name: string,
+  { sqliteTransactions = false }: { sqliteTransactions?: boolean } = {},
+): Promise<DatabaseAdapterObj> => {
   const serverUrl = process.env.TEST_DATABASE_URL
   if (!serverUrl) {
     const path = `./dev/int-test-${name}.db`
     await Promise.all([path, `${path}-wal`, `${path}-shm`].map((file) => rm(file, { force: true })))
-    return sqliteAdapter({ client: { url: `file:${path}` } })
+    return sqliteAdapter({
+      client: { url: `file:${path}` },
+      ...(sqliteTransactions ? { transactionOptions: {} } : {}),
+    })
   }
 
   const url = new URL(serverUrl)

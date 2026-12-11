@@ -4,6 +4,13 @@ What to do when you update the package, newest version first. This is a 0.x pack
 
 On Postgres and SQLite, a release marked **Schema** needs a migration: `payload migrate:create`, then `payload migrate`. MongoDB needs none.
 
+## Unreleased
+
+No schema change.
+
+- **Deleting a broadcast that has read receipts works on SQLite and Postgres.** Up to 0.4.0 the delete failed there with a NOT NULL error on `notification_reads.notification_id`: by id it threw, and a bulk delete listed the broadcast in `errors` on SQLite and failed as a whole on Postgres. The receipts are now deleted before the notification, in the same transaction, by a `beforeDelete` hook that runs after any `beforeDelete` hooks you add through `collectionOverrides.notifications`. If you delete the receipts yourself first, as the README of 0.4.0 told you to, you can remove that step. Leaving it in does no harm. MongoDB was not affected.
+- **A user or notification is not deleted when its clean-up fails.** If one of the documents that are deleted along with it cannot be deleted, for example because a `beforeDelete` hook of yours on `notification-reads` throws, the delete now fails with an error that names the collection. Before, the failure was ignored, which on MongoDB left that document behind.
+
 ## 0.4.0
 
 No schema change.

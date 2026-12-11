@@ -1,4 +1,4 @@
-import type { CollectionBeforeDeleteHook, CollectionConfig, Config, Payload } from 'payload'
+import type { CollectionBeforeDeleteHook, CollectionConfig, CollectionSlug, Config, Payload } from 'payload'
 
 import type { NotificationsPlugin, NotificationsPluginOptions } from './types.js'
 
@@ -9,32 +9,31 @@ import { createNotificationsCollection } from './collections/notifications.js'
 import { createPushSubscriptionsCollection } from './collections/push-subscriptions.js'
 import { createPushNotificationEndpoints } from './endpoints/push-notifications.js'
 import { CHANNEL_SUBSCRIPTIONS_SLUG } from './utils/channelSubscriptions.js'
+import { asLastHook, deleteDependents } from './utils/deleteDependents.js'
 
 /**
  * Deletes a user's personal notifications, broadcast read receipts, push
- * subscriptions and channel subscriptions before the user is deleted. Runs before the delete so the
- * rows can still be found by their user id (SQL adapters set the relationship
- * to null when the user row goes away), and in the same transaction via `req`.
+ * subscriptions and channel subscriptions before the user is deleted. Runs
+ * before the delete, and in its transaction, for the reasons given at
+ * `deleteDependents`.
  */
 const deleteUserNotificationData: CollectionBeforeDeleteHook = async ({ id, req }) => {
-  const owned: Array<[string, string]> = [
+  const owned: Array<[CollectionSlug, string]> = [
     ['notifications', 'recipient'],
     [NOTIFICATION_READS_SLUG, 'user'],
     ['push-subscriptions', 'user'],
     [CHANNEL_SUBSCRIPTIONS_SLUG, 'user'],
   ]
   for (const [collection, field] of owned) {
-    await req.payload.delete({
-      collection: collection as 'notifications',
-      req,
-      where: { [field]: { equals: id } },
-    })
+    await deleteDependents({ id, collection, field, req })
   }
 }
 
 /**
- * Makes sure the initialized `users` collection runs the clean-up hook, and
- * adds it when the plugin could not attach it to the config (see the caller).
+ * Makes sure the initialized `users` collection runs the clean-up hook as its
+ * last beforeDelete hook. This adds it when the plugin could not attach it to
+ * the config (see the caller), and moves it behind hooks that a plugin listed
+ * later has added.
  *
  * @throws when there is no `users` collection. Without it a deleted user
  * would silently leave their notification data behind.
@@ -46,10 +45,7 @@ const attachUserCleanup = (payload: Payload): void => {
       `notifications plugin: no "${USERS_SLUG}" collection is registered, so a deleted user's notifications, read receipts and subscriptions cannot be cleaned up. Add an auth collection with the slug "${USERS_SLUG}".`,
     )
   }
-  const beforeDelete = (users.hooks.beforeDelete ??= [])
-  if (!beforeDelete.includes(deleteUserNotificationData)) {
-    beforeDelete.push(deleteUserNotificationData)
-  }
+  users.hooks.beforeDelete = asLastHook(users.hooks.beforeDelete, deleteUserNotificationData)
 }
 
 const defaultOptions: NotificationsPluginOptions = {
@@ -97,7 +93,7 @@ export const notificationsPlugin: NotificationsPlugin = (options = defaultOption
             ...collection,
             hooks: {
               ...collection.hooks,
-              beforeDelete: [...(collection.hooks?.beforeDelete ?? []), deleteUserNotificationData],
+              beforeDelete: asLastHook(collection.hooks?.beforeDelete, deleteUserNotificationData),
             },
           }
         : collection,
