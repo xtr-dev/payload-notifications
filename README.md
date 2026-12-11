@@ -64,7 +64,7 @@ The plugin adds no admin panel components, so `payload generate:importmap` is no
    pnpm add @xtr-dev/payload-notifications
    ```
 
-2. Add the plugin to your Payload config, and give `users` a `role` field. The plugin does not add this field. It treats a user whose `role` is exactly `'admin'` as an admin of all notification data, so only admins may be allowed to set it.
+2. Add the plugin to your Payload config, and give `users` a `role` field. The plugin does not add this field. By default it treats a `users` document whose `role` is exactly `'admin'` as an admin of all notification data, so admins must be the only ones able to set it. To use another rule, set [`isAdmin`](#using-a-different-admin-rule).
 
    ```typescript
    import type { FieldAccess } from 'payload'
@@ -171,12 +171,14 @@ The plugin adds no admin panel components, so `payload generate:importmap` is no
 
 ## Access
 
-A user document with `role === 'admin'` is an **admin**. The check is that exact comparison, in all four collections. The plugin does not add the `role` field and has no option to change the check.
+A document of the `users` collection with `role === 'admin'` is an **admin**. The same check is used in all four collections. The plugin does not add the `role` field. The [`isAdmin` option](#using-a-different-admin-rule) replaces the check.
+
+Recipients are always `users` documents. A signed-in user of any other auth collection is neither a recipient nor, by default, an admin: every request they make to the four collections and to the plugin's endpoints is refused with 403, even when their id equals the id of a `users` document.
 
 | If your project has | What happens |
 |---|---|
 | No collection with the slug `users` | The config fails to build with `Field Recipient has invalid relationship 'users'`. The plugin's relationships to `users` are fixed |
-| `users` without a `role` field, or with a `roles` array | Nobody is an admin. Server code using the Local API still works, because the Local API skips access control by default. Nobody can create or delete notifications through REST, GraphQL or the admin panel |
+| `users` without a `role` field, or with a `roles` array | Nobody is an admin until you set `isAdmin`. Server code using the Local API still works, because the Local API skips access control by default. Nobody can create or delete notifications through REST, GraphQL or the admin panel |
 | A `role` field that users can change on their own document | Any user can make themselves an admin of all notifications. Payload lets a signed-in user update user documents by default, so restrict the field as in the [quick start](#quick-start) |
 
 Default access to `notifications`:
@@ -197,28 +199,18 @@ In the admin panel the four collections appear ungrouped and none is hidden. A n
 
 ### Using a different admin rule
 
-Replace `access` on each collection through [`collectionOverrides`](#customizing-collections):
+Set `isAdmin`. It replaces the default check everywhere the plugin asks whether someone is an admin: the access rules of all four collections, the field-level update rule on `notifications`, and the hooks that make a non-admin the owner of the rows they write.
 
 ```typescript
-import type { Access } from 'payload'
-
-const isStaff: Access = ({ req }) => Boolean(req.user?.roles?.includes('staff'))
-
 notificationsPlugin({
   channels: [{ id: 'orders', name: 'Order updates' }],
-  collectionOverrides: {
-    notifications: (config) => ({
-      ...config,
-      access: { ...config.access, create: isStaff, delete: isStaff },
-    }),
-  },
+  isAdmin: ({ req }) => req.user?.collection === 'users' && Boolean(req.user.roles?.includes('staff')),
 })
 ```
 
-Two rules stay tied to `role === 'admin'` whatever you override:
+The function receives `{ req }` and returns a boolean or a promise of one. It is called only when `req.user` is set, and for users of every auth collection, so check `req.user.collection` unless admins of another collection should qualify. An admin from another auth collection can manage all notification data but still has no inbox of their own.
 
-- On `notifications`, field-level update access is applied after your override. A user who is not `role === 'admin'` can update only `isRead`, `readAt` and the `recipientEditableFields`; changes to other fields are dropped without an error.
-- On `notification-reads`, `channel-subscriptions` and `push-subscriptions`, a hook sets the `user` of a row written by a non-admin to that user.
+To change a single operation instead, replace that `access` function through [`collectionOverrides`](#customizing-collections). The field-level update rule on `notifications` is applied after your override and follows `isAdmin`, so an override of `access.update` alone does not let more people edit fields such as `title`.
 
 ## Sending notifications
 
@@ -284,7 +276,7 @@ Both respond with `{ id, isRead, readAt }` and work for personal notifications a
 
 For a personal notification the endpoints set `isRead` and `readAt` on the notification. For a broadcast they create or delete the user's **read receipt**, a row in `notification-reads` that says one user has read one broadcast, so other users are unaffected. There is no endpoint that marks everything read.
 
-A recipient can also `PATCH` `isRead` on their own personal notification, but that does not set `readAt`, and a `PATCH` on a broadcast by a non-admin is refused with 403. Use the endpoints.
+A recipient can also `PATCH` `isRead` on their own personal notification. Any write that sets `isRead` keeps `readAt` in step: it is set to the current time when the notification becomes read, unless the same write supplies one, and cleared when it becomes unread. A `PATCH` on a broadcast by a non-admin is refused with 403, so use the endpoints for broadcasts.
 
 ### Unread notifications and the unread count
 
@@ -515,6 +507,7 @@ notificationsPlugin({
 |---|---|---|---|
 | `channels` | `{ id: string; name: string; description?: string }[]` | required when you pass options | The channels. `id` is the stored value and `name` the label in the admin panel. An empty array throws `No channels defined for notifications plugin` |
 | `webPush` | `WebPushConfig` | none | Enables [web push](#web-push). Options are in [WEBPUSH.md](./WEBPUSH.md#2-plugin-configuration) |
+| `isAdmin` | `({ req }) => boolean \| Promise<boolean>` | a `users` document with `role === 'admin'` | Who may manage all notification data. See [Using a different admin rule](#using-a-different-admin-rule) |
 | `collectionOverrides` | `{ notifications?, notificationReads?, channelSubscriptions?, pushSubscriptions? }`, each `(config: CollectionConfig) => CollectionConfig` | none | See [Customizing collections](#customizing-collections) |
 | `recipientEditableFields` | `string[]` | `[]` | See [Recipient-editable fields](#recipient-editable-fields) |
 
@@ -553,16 +546,25 @@ Deleting a user through Payload also deletes their personal notifications, read 
 
 ## Limits and caveats
 
-- **One auth collection.** Recipients are always documents in `users`. The access rules compare `req.user.id` and `req.user.role` without checking which collection the signed-in user comes from. If you have a second auth collection, a user in it with the same id as a `users` document, or with `role: 'admin'`, is treated as that user or as an admin. Override `access` if that applies to you.
-- **Define `users` yourself.** The clean-up on user deletion is attached to the `users` collection in your `collections` array. It is not attached to the `users` collection Payload adds when you define no auth collection, and it does not run when a user row is deleted directly in the database.
+- **One recipient collection.** Recipients are always documents in `users`. Users of other auth collections cannot receive notifications, see [Access](#access).
+- **Clean-up needs a delete through Payload.** A user's notification data is removed when the user is deleted through Payload. It is not removed when a user row is deleted directly in the database. If you rely on the `users` collection Payload adds when you define no auth collection, the clean-up is attached when Payload starts, and a dev server that reloads a changed config loses it until it is restarted.
 - **No tenant scoping.** A broadcast is visible to every signed-in user.
 - **No retention.** Notifications are kept until you delete them.
 - **`title` and `message` are not localized fields**, and channel names are plain strings.
 - **Channels are stored values.** On Postgres each channel select is an enum, so adding or removing a channel needs a migration. Removing a channel does not delete the notifications and subscriptions that use it.
 - **Filtering on `isRead` in a query** uses the stored flag, see [Unread notifications](#unread-notifications-and-the-unread-count).
-- **Web push logs to the console.** With `autoPush`, each created notification logs its push title and body through `console.log`.
 
 ## Upgrade notes
+
+### After 0.3.1
+
+No schema change.
+
+- **Users of other auth collections are refused.** Before, the access rules compared only the id and `role` of the signed-in user, so a user of a second auth collection could read broadcasts, was treated as the `users` document with the same id, and was an admin with `role: 'admin'`. Such a user now gets 403 from the four collections and the plugin's endpoints. If your admins live in another auth collection, set [`isAdmin`](#using-a-different-admin-rule), for example `isAdmin: ({ req }) => req.user?.collection === 'admins'`.
+- **New option `isAdmin`.** If you worked around the fixed `role === 'admin'` check with `collectionOverrides`, you can replace the overrides with it. Without the option nothing changes for `users` documents.
+- **`readAt` follows `isRead`** on every write that sets `isRead`, not only through the read endpoints.
+- **Push logging.** The automatic push no longer writes to the console. It logs through `payload.logger`: progress at `debug`, failed sends at `warn`, and never the title or body.
+- **Clean-up with Payload's default `users` collection.** The plugin wraps `onInit` to attach the user-delete clean-up there. Your own `onInit` runs first.
 
 ### 0.3.0
 

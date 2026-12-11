@@ -66,7 +66,6 @@ describe('autoPush payload with the default transformer', () => {
       sent.push(body)
       return Promise.resolve({} as never)
     })
-    vi.spyOn(console, 'log').mockImplementation(() => undefined)
     const collection = createNotificationsCollection({
       channels: [{ id: 'general', name: 'General' }],
       webPush: { ...webPush, ...options },
@@ -74,6 +73,7 @@ describe('autoPush payload with the default transformer', () => {
     const hook = collection.hooks?.afterChange?.[0] as (args: unknown) => Promise<unknown>
     const payload = {
       find: vi.fn(() => Promise.resolve({ docs: [subscription] })),
+      logger: { debug: vi.fn(), error: vi.fn(), warn: vi.fn() },
       update: vi.fn(),
     }
     await hook({ doc: notification, operation: 'create', req: { payload } })

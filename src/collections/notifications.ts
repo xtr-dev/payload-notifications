@@ -2,17 +2,17 @@ import type { Access, CollectionConfig, Field, Where } from 'payload'
 
 import type { NotificationsPluginOptions } from '../types.js'
 
+import { createAdminCheck, recipientUserId, whenResolved } from '../access.js'
 import { defaultNotificationTransformer } from '../utils/richTextExtractor.js'
 import { WebPushManager } from '../utils/webPush.js'
 import {
   applyBroadcastReadState,
   deriveAudience,
+  keepReadAtInStep,
   markNotificationReadEndpoints,
 } from './notification-audience.js'
 import { NOTIFICATION_READS_SLUG } from './notification-reads.js'
 import { restrictRecipientUpdates } from './recipient-field-access.js'
-
-const isAdminUser = (user: any) => Boolean(user?.role === 'admin')
 
 /**
  * Creates the notifications collection configuration
@@ -28,37 +28,44 @@ export function createNotificationsCollection(options: NotificationsPluginOption
     throw new Error('No channels defined for notifications plugin')
   }
 
+  const isAdmin = createAdminCheck(options)
+
   // Members read their own personal notifications and every broadcast. A
   // broadcast is identified by `audience: 'broadcast'`, never by an empty
   // recipient: the recipient relationship is set to null when the user is
   // deleted (ON DELETE SET NULL on SQL adapters), so "no recipient" would turn
   // a deleted user's personal notifications into broadcasts for everyone.
-  const ownOrBroadcast: Access = ({ req }) => {
-    if (!req.user) {return false}
-    if (isAdminUser(req.user)) {return true}
-    const own: Where = { recipient: { equals: req.user.id } }
-    const broadcast: Where = { audience: { equals: 'broadcast' } }
-    return { or: [own, broadcast] }
-  }
+  // A signed-in user of another auth collection is not a member: recipients
+  // are `users` documents, and that user's id may equal a `users` id.
+  const ownOrBroadcast: Access = ({ req }) =>
+    whenResolved(isAdmin(req), (admin) => {
+      if (admin) {return true}
+      const userId = recipientUserId(req)
+      if (userId === null) {return false}
+      const own: Where = { recipient: { equals: userId } }
+      const broadcast: Where = { audience: { equals: 'broadcast' } }
+      return { or: [own, broadcast] }
+    })
 
   // Members update only their own personal notifications, and field access
   // (added by restrictRecipientUpdates at the end of this function) limits them
   // to isRead/readAt plus `recipientEditableFields`. A broadcast row is shared by everyone, so its
   // isRead/readAt cannot be a member's read state; members record broadcast
   // reads as notification-reads receipts (see POST /:id/read) instead.
-  const ownPersonal: Access = ({ req }) => {
-    if (!req.user) {return false}
-    if (isAdminUser(req.user)) {return true}
-    return { recipient: { equals: req.user.id } }
-  }
+  const ownPersonal: Access = ({ req }) =>
+    whenResolved(isAdmin(req), (admin) => {
+      if (admin) {return true}
+      const userId = recipientUserId(req)
+      return userId === null ? false : { recipient: { equals: userId } }
+    })
 
   const access: CollectionConfig['access'] = {
     read: ownOrBroadcast,
     // Notifications are sent by the server (local API, which bypasses access)
     // or by admins. Letting any signed-in user create them would let one user
     // send messages to another from the site's own inbox.
-    create: ({ req }: { req: any }) => isAdminUser(req.user),
-    delete: ({ req }: { req: any }) => isAdminUser(req.user),
+    create: ({ req }) => isAdmin(req),
+    delete: ({ req }) => isAdmin(req),
     update: ownPersonal,
   }
 
@@ -163,6 +170,7 @@ export function createNotificationsCollection(options: NotificationsPluginOption
         },
       ],
       afterOperation: [applyBroadcastReadState],
+      beforeChange: [keepReadAtInStep],
       beforeValidate: [deriveAudience],
     },
     labels,
@@ -187,19 +195,21 @@ export function createNotificationsCollection(options: NotificationsPluginOption
               ? webPushConfig.transformNotification(doc)
               : defaultNotificationTransformer(doc, { url: webPushConfig.notificationUrl })
 
-            console.log('[Notifications Plugin] Sending push notification for notification:', doc.id)
-            console.log('[Notifications Plugin] Push content:', pushContent)
+            // The log lines of this hook carry ids and counts only. The title
+            // and body are what the notification says to its recipient, and a
+            // server log is read by people who should not see that.
+            const logger = req.payload.logger
+            logger.debug(`[Notifications Plugin] Sending push for notification ${doc.id}`)
 
             let results: Array<{ error?: any; success: boolean }> = []
 
             // Check if custom findSubscriptions hook is provided
             if (webPushConfig.findSubscriptions) {
               // Use custom hook to find subscriptions
-              console.log('[Notifications Plugin] Using custom findSubscriptions hook')
               const subscriptions = await webPushConfig.findSubscriptions(doc, req.payload)
 
               if (!subscriptions || subscriptions.length === 0) {
-                console.log('[Notifications Plugin] No subscriptions found via custom hook')
+                logger.debug(`[Notifications Plugin] findSubscriptions returned no subscriptions for notification ${doc.id}`)
                 return
               }
 
@@ -253,7 +263,7 @@ export function createNotificationsCollection(options: NotificationsPluginOption
             } else {
               // Use default behavior - send to recipient user (if recipient is provided)
               if (!doc.recipient) {
-                console.warn('[Notifications Plugin] No recipient found and no findSubscriptions hook provided - skipping push notification')
+                logger.debug(`[Notifications Plugin] Notification ${doc.id} has no recipient and no findSubscriptions hook is set; no push sent`)
                 return
               }
 
@@ -264,11 +274,9 @@ export function createNotificationsCollection(options: NotificationsPluginOption
               } else if (doc.recipient?.id) {
                 recipientId = doc.recipient.id
               } else {
-                console.warn('[Notifications Plugin] No valid recipient found for push notification')
+                logger.warn(`[Notifications Plugin] Notification ${doc.id} has a recipient without an id; no push sent`)
                 return
               }
-
-              console.log('[Notifications Plugin] Using default user-based recipient logic for:', recipientId)
 
               // Send push notification to the recipient user
               results = await pushManager.sendToRecipient(
@@ -292,17 +300,22 @@ export function createNotificationsCollection(options: NotificationsPluginOption
             const successful = results.filter(r => r.success).length
             const failed = results.filter(r => !r.success).length
 
-            console.log(`[Notifications Plugin] Push notification results: ${successful} sent, ${failed} failed`)
+            logger.debug(`[Notifications Plugin] Push for notification ${doc.id}: ${successful} sent, ${failed} failed`)
 
             if (failed > 0) {
-              console.warn('[Notifications Plugin] Some push notifications failed:',
-                results.filter(r => !r.success).map(r => r.error)
-              )
+              // Only the push service's status code and message are logged.
+              // The error object itself holds the subscription endpoint, which
+              // is a credential for pushing to that browser.
+              const reasons = results
+                .filter(r => !r.success)
+                .map(r => `${r.error?.statusCode ?? 'no status'} ${r.error?.message ?? r.error}`)
+              logger.warn(`[Notifications Plugin] ${failed} push(es) failed for notification ${doc.id}: ${reasons.join('; ')}`)
             }
 
           } catch (error) {
-            console.error('[Notifications Plugin] Error sending push notification:', error)
-            // Don't throw error - we don't want to prevent notification creation
+            // Not rethrown: the notification is stored and readable in the
+            // inbox whether or not the push could be sent.
+            req.payload.logger.error({ err: error, msg: `[Notifications Plugin] Error sending push for notification ${doc.id}` })
           }
         },
       ],
@@ -315,12 +328,14 @@ export function createNotificationsCollection(options: NotificationsPluginOption
 
   // Applied after the host's override so that fields the host added are
   // admin-only for updates too, unless listed in `recipientEditableFields`.
+  // "Admin" here is the same check as in the collection access above, so a
+  // host that sets the `isAdmin` option changes both together.
   return {
     ...finalConfig,
     fields: restrictRecipientUpdates(
       finalConfig.fields,
       options.recipientEditableFields ?? [],
-      isAdminUser,
+      isAdmin,
     ),
   }
 }

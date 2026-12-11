@@ -49,3 +49,4 @@ yarn-error.log*
 /playwright/.cache/
 /dev.db
 /dev/int-test.db*
+/dev/int-test-*.db*
