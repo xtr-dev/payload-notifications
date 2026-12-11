@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.2](https://github.com/xtr-dev/payload-notifications/compare/v0.4.1...v0.4.2) - 2026-12-11
+
+### Other
+- add the MIT LICENSE file, copyright xtr.dev ([#68](https://github.com/xtr-dev/payload-notifications/issues/68)) ([daa4628](https://github.com/xtr-dev/payload-notifications/commit/daa462896a5e5e364bf9e2a5e562a221093714b5))
+- title the README "Payload Notifications" ([#67](https://github.com/xtr-dev/payload-notifications/issues/67)) ([255eab2](https://github.com/xtr-dev/payload-notifications/commit/255eab22105937d4ca71c114845add4d0a58e5ba))
+- README logo, badges and screenshots ([#66](https://github.com/xtr-dev/payload-notifications/issues/66)) ([1bcaf1e](https://github.com/xtr-dev/payload-notifications/commit/1bcaf1e2aeaff3a7a798a1aa7d2103e9525bc87f))
+- README touch-ups from the confirming review ([#65](https://github.com/xtr-dev/payload-notifications/issues/65)) ([a7709ea](https://github.com/xtr-dev/payload-notifications/commit/a7709ea4f73f797206bad56655bd32007c67c3b6))
+
 ## [0.4.1](https://github.com/xtr-dev/payload-notifications/compare/v0.4.0...v0.4.1) - 2026-12-11
 
 ### Fixes
