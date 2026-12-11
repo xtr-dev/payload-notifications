@@ -1,4 +1,4 @@
-import type {CollectionConfig, Config} from 'payload'
+import type {CollectionConfig, Config, PayloadRequest} from 'payload'
 import type {RequestOptions} from 'web-push'
 
 /**
@@ -87,11 +87,27 @@ export interface NotificationsPluginOptions {
     pushSubscriptions?: (config: CollectionConfig) => CollectionConfig
   }
   /**
+   * Decides whether the signed-in user of a request is an admin of all
+   * notification data: someone who may read, create, update and delete every
+   * notification and every row of the plugin's other collections. It replaces
+   * the default rule everywhere the plugin checks for an admin (collection
+   * access, the field-level update rule on `notifications`, and the hooks
+   * that make a non-admin the owner of the rows they write).
+   *
+   * The default is a document of the `users` collection whose `role` is
+   * exactly `'admin'`.
+   *
+   * It is called only when `req.user` is set, for users of every auth
+   * collection. Check `req.user.collection` if only some collections may
+   * hold admins.
+   */
+  isAdmin?: (args: { req: PayloadRequest }) => boolean | Promise<boolean>
+  /**
    * Fields of the `notifications` collection that a recipient may update on
    * their own personal notification, in addition to the read state (`isRead`,
    * `readAt`). Every other field, including fields added through
    * `collectionOverrides.notifications`, can only be updated by admins
-   * (`role === 'admin'`) when access control applies (REST, GraphQL, and the
+   * (see `isAdmin`) when access control applies (REST, GraphQL, and the
    * Local API with `overrideAccess: false`).
    *
    * Use dots for nested fields (`'preferences.pinned'`); a path covers

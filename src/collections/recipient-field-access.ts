@@ -1,4 +1,6 @@
-import type { Field, FieldAccess, Tab } from 'payload'
+import type { Field, FieldAccess, PayloadRequest, Tab } from 'payload'
+
+import { whenResolved } from '../access.js'
 
 /**
  * The fields that hold a personal notification's read state. A recipient may
@@ -13,7 +15,7 @@ export const READ_STATE_FIELDS = ['isRead', 'readAt'] as const
  */
 const VISIBILITY_FIELDS = ['recipient', 'audience']
 
-type IsPrivileged = (user: unknown) => boolean
+type IsPrivileged = (req: PayloadRequest) => boolean | Promise<boolean>
 
 /**
  * Returns a copy of `fields` in which every data field is updatable by
@@ -55,12 +57,14 @@ export function restrictRecipientUpdates(
   const hasAllowedDescendant = (path: string) =>
     [...allowed].some((allowedPath) => allowedPath.startsWith(`${path}.`))
 
-  // Stays synchronous when the field had no rule of its own, so the result
-  // can be used wherever Payload accepts a plain boolean.
-  const privilegedOnly = (existing?: FieldAccess): FieldAccess => (args) => {
-    if (!isPrivileged(args.req.user)) { return false }
-    return existing ? existing(args) : true
-  }
+  // The privileged check may be asynchronous (a host's `isAdmin` can query
+  // the database). The rule answers synchronously whenever that check does
+  // and the field had no asynchronous rule of its own.
+  const privilegedOnly = (existing?: FieldAccess): FieldAccess => (args) =>
+    whenResolved(isPrivileged(args.req), (privileged) => {
+      if (!privileged) { return false }
+      return existing ? existing(args) : true
+    }) as ReturnType<FieldAccess>
 
   const walk = (level: Field[], prefix: string): Field[] =>
     level.map((field): Field => {

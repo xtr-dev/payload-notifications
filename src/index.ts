@@ -1,7 +1,8 @@
-import type { CollectionBeforeDeleteHook, CollectionConfig, Config } from 'payload'
+import type { CollectionBeforeDeleteHook, CollectionConfig, Config, Payload } from 'payload'
 
 import type { NotificationsPlugin, NotificationsPluginOptions } from './types.js'
 
+import { USERS_SLUG } from './access.js'
 import { createChannelSubscriptionsCollection } from './collections/channel-subscriptions.js'
 import { createNotificationReadsCollection, NOTIFICATION_READS_SLUG } from './collections/notification-reads.js'
 import { createNotificationsCollection } from './collections/notifications.js'
@@ -28,6 +29,26 @@ const deleteUserNotificationData: CollectionBeforeDeleteHook = async ({ id, req 
       req,
       where: { [field]: { equals: id } },
     })
+  }
+}
+
+/**
+ * Makes sure the initialized `users` collection runs the clean-up hook, and
+ * adds it when the plugin could not attach it to the config (see the caller).
+ *
+ * @throws when there is no `users` collection. Without it a deleted user
+ * would silently leave their notification data behind.
+ */
+const attachUserCleanup = (payload: Payload): void => {
+  const users = payload.collections[USERS_SLUG as 'users']?.config
+  if (!users) {
+    throw new Error(
+      `notifications plugin: no "${USERS_SLUG}" collection is registered, so a deleted user's notifications, read receipts and subscriptions cannot be cleaned up. Add an auth collection with the slug "${USERS_SLUG}".`,
+    )
+  }
+  const beforeDelete = (users.hooks.beforeDelete ??= [])
+  if (!beforeDelete.includes(deleteUserNotificationData)) {
+    beforeDelete.push(deleteUserNotificationData)
   }
 }
 
@@ -71,7 +92,7 @@ export const notificationsPlugin: NotificationsPlugin = (options = defaultOption
     // The users collection gets a beforeDelete hook that removes the user's
     // notification data along with them.
     const collections = (config.collections || []).map((collection): CollectionConfig =>
-      collection.slug === 'users'
+      collection.slug === USERS_SLUG
         ? {
             ...collection,
             hooks: {
@@ -96,6 +117,23 @@ export const notificationsPlugin: NotificationsPlugin = (options = defaultOption
       ? createPushNotificationEndpoints(options)
       : []
 
+    // The `users` collection is not always in `config.collections` at this
+    // point. Payload adds its default `users` collection while sanitizing the
+    // config, which happens after every plugin has run, and a plugin listed
+    // later can add or replace the collection too. The hook is therefore
+    // attached a second time when Payload initializes, on the collection
+    // Payload actually ended up with. This runs after the host's own onInit.
+    //
+    // One case is not covered: Payload does not call onInit again when it
+    // reloads a changed config in a running dev server, so a project that
+    // relies on the default `users` collection loses the hook after such a
+    // reload until the server restarts. A `users` collection in the host's
+    // `collections` array gets the hook from the map above on every build.
+    const onInit: Config['onInit'] = async (payload) => {
+      await config.onInit?.(payload)
+      attachUserCleanup(payload)
+    }
+
     return {
       ...config,
       collections: newCollections,
@@ -103,6 +141,7 @@ export const notificationsPlugin: NotificationsPlugin = (options = defaultOption
         ...endpoints,
         ...pushEndpoints,
       ],
+      onInit,
     }
   }
 }

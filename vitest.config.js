@@ -30,7 +30,7 @@ export default defineConfig(() => {
       // own runner. src/**/*.spec.ts are the unit tests selected by
       // `pnpm test:unit` (`vitest run src`); without them in include the
       // positional filter finds no files and the script exits 1.
-      include: ['dev/int.spec.ts', 'src/**/*.spec.ts'],
+      include: ['dev/int.spec.ts', 'dev/*.int.spec.ts', 'src/**/*.spec.ts'],
       testTimeout: 30_000,
     },
   }

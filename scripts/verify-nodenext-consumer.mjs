@@ -54,6 +54,7 @@ try {
       'export interface Endpoint { [key: string]: any }',
       'export type CollectionAfterOperationHook = (args: any) => any',
       'export type CollectionBeforeValidateHook = (args: any) => any',
+      'export type CollectionBeforeChangeHook = (args: any) => any',
       'export type Where = { [key: string]: any }',
       '',
     ].join('\n'),

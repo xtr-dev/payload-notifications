@@ -99,3 +99,44 @@ describe('webPush.autoPush gates the send hook separately from webPush.enabled',
     expect(notificationsOf(apply({ ...vapid, autoPush: true, enabled: true })).hooks?.afterChange).toHaveLength(1)
   })
 })
+
+describe('clean-up hook on the users collection', () => {
+  const channels: NotificationsPluginOptions['channels'] = [{ id: 'a', name: 'A' }]
+  /** The part of an initialized Payload instance that the plugin's onInit reads. */
+  const initialized = (collections: Record<string, { config: { hooks: { beforeDelete?: unknown[] } } }>) =>
+    ({ collections }) as unknown as Parameters<NonNullable<Config['onInit']>>[0]
+
+  it('is attached at init to a users collection that was not in the config when the plugin ran', async () => {
+    // Payload adds its default users collection after all plugins have run.
+    const result = notificationsPlugin({ channels })({ collections: [] } as unknown as Config)
+    const users = { config: { hooks: { beforeDelete: [] as unknown[] } } }
+
+    await result.onInit!(initialized({ users }))
+
+    expect(users.config.hooks.beforeDelete).toHaveLength(1)
+  })
+
+  it('is attached once when the users collection was already in the config', async () => {
+    const result = notificationsPlugin({ channels })({
+      collections: [{ slug: 'users', auth: true, fields: [] }],
+    } as unknown as Config)
+    const fromConfig = result.collections!.find((c) => c.slug === 'users')!.hooks!.beforeDelete!
+    expect(fromConfig).toHaveLength(1)
+    const users = { config: { hooks: { beforeDelete: [...fromConfig] as unknown[] } } }
+
+    await result.onInit!(initialized({ users }))
+
+    expect(users.config.hooks.beforeDelete).toHaveLength(1)
+  })
+
+  it("runs the host's onInit first and fails with a clear message when there is no users collection", async () => {
+    const calls: string[] = []
+    const result = notificationsPlugin({ channels })({
+      collections: [],
+      onInit: () => { calls.push('host') },
+    } as unknown as Config)
+
+    await expect(result.onInit!(initialized({}))).rejects.toThrow(/no "users" collection is registered/)
+    expect(calls).toEqual(['host'])
+  })
+})

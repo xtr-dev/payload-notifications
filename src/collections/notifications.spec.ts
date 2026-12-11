@@ -94,17 +94,16 @@ describe('autoPush hook does not block notification creation when a push fails',
   }
 
   const doc = { id: 'notification-1', channel: 'general', recipient: 'user-1', title: 'Hello' }
+  const logger = () => ({ debug: vi.fn(), error: vi.fn(), warn: vi.fn() })
 
   test('resolves and keeps the subscription active when a send fails with a non-410/404 error', async () => {
     // sendToRecipient catches this per subscription, so the hook sees a failed result, not a throw.
     const send = vi
       .spyOn(WebPushManager.prototype, 'sendNotification')
       .mockRejectedValue(new Error('push service unreachable'))
-    vi.spyOn(console, 'log').mockImplementation(() => undefined)
-    vi.spyOn(console, 'warn').mockImplementation(() => undefined)
-    vi.spyOn(console, 'error').mockImplementation(() => undefined)
     const payload = {
       find: vi.fn(() => Promise.resolve({ docs: [{ id: 'sub-1', auth: 'a', endpoint: 'https://push.example/1', p256dh: 'p' }] })),
+      logger: logger(),
       update: vi.fn(),
     }
 
@@ -116,14 +115,51 @@ describe('autoPush hook does not block notification creation when a push fails',
   test('resolves when a custom findSubscriptions hook rejects, and sends nothing', async () => {
     // This failure reaches the hook's own try/catch.
     const send = vi.spyOn(WebPushManager.prototype, 'sendNotification')
-    vi.spyOn(console, 'log').mockImplementation(() => undefined)
-    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined)
-    const payload = { find: vi.fn(), update: vi.fn() }
+    const payload = { find: vi.fn(), logger: logger(), update: vi.fn() }
 
     await expect(
       pushHook(() => Promise.reject(new Error('lookup backend down')))({ doc, operation: 'create', req: { payload } }),
     ).resolves.toBeUndefined()
     expect(send).not.toHaveBeenCalled()
-    expect(consoleError).toHaveBeenCalledWith('[Notifications Plugin] Error sending push notification:', expect.any(Error))
+    expect(payload.logger.error).toHaveBeenCalledWith(
+      expect.objectContaining({ err: expect.any(Error), msg: expect.stringContaining('notification-1') }),
+    )
+  })
+
+  test('logs neither the title nor the body of the push, and nothing through console', async () => {
+    // The title and message are private to the recipient; a server log is not.
+    vi.spyOn(WebPushManager.prototype, 'sendNotification').mockResolvedValue({} as never)
+    const consoleSpies = (['log', 'info', 'warn', 'error'] as const).map((method) =>
+      vi.spyOn(console, method).mockImplementation(() => undefined),
+    )
+    const payload = {
+      find: vi.fn(() => Promise.resolve({ docs: [{ id: 'sub-1', auth: 'a', endpoint: 'https://push.example/1', p256dh: 'p' }] })),
+      logger: logger(),
+      update: vi.fn(),
+    }
+    const secretDoc = {
+      ...doc,
+      message: {
+        root: { type: 'root', children: [{ type: 'paragraph', children: [{ type: 'text', text: 'Your diagnosis is ready' }] }] },
+      },
+      title: 'Private title',
+    }
+
+    await pushHook()({ doc: secretDoc, operation: 'create', req: { payload } })
+    await pushHook(() => Promise.resolve([{ id: 'sub-1', auth: 'a', endpoint: 'https://push.example/1', p256dh: 'p' }]))({
+      doc: secretDoc,
+      operation: 'create',
+      req: { payload },
+    })
+
+    for (const spy of consoleSpies) {
+      expect(spy).not.toHaveBeenCalled()
+    }
+    const logged = JSON.stringify(
+      [payload.logger.debug, payload.logger.warn, payload.logger.error].flatMap((method) => method.mock.calls),
+    )
+    expect(payload.logger.debug).toHaveBeenCalled()
+    expect(logged).not.toContain('Private title')
+    expect(logged).not.toContain('diagnosis')
   })
 })

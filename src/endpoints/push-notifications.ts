@@ -2,6 +2,7 @@ import type { Endpoint, PayloadRequest } from 'payload'
 
 import type { NotificationsPluginOptions } from '../types.js'
 
+import { NOT_A_USERS_USER, recipientUserId } from '../access.js'
 import { PushSubscriptionOwnershipError, WebPushManager } from '../utils/webPush.js'
 
 /**
@@ -14,6 +15,11 @@ export function createPushNotificationEndpoints(options: NotificationsPluginOpti
 
   const webPushConfig = options.webPush
 
+  // Every handler below that acts for the signed-in user first checks that
+  // the user is a `users` document. Push subscriptions are stored per `users`
+  // id, and a user of another auth collection can have the same id as
+  // someone in `users`, so such a request gets 403 instead of being carried
+  // out under that id.
   return [
     // Subscribe endpoint
     {
@@ -21,6 +27,10 @@ export function createPushNotificationEndpoints(options: NotificationsPluginOpti
         try {
           if (!req.user) {
             return Response.json({ error: 'Authentication required' }, { status: 401 })
+          }
+          const userId = recipientUserId(req)
+          if (userId === null) {
+            return Response.json(NOT_A_USERS_USER, { status: 403 })
           }
 
           const body = await req.json?.()
@@ -36,7 +46,7 @@ export function createPushNotificationEndpoints(options: NotificationsPluginOpti
 
           const pushManager = new WebPushManager(webPushConfig, req.payload)
           await pushManager.subscribe(
-            req.user.id,
+            userId,
             subscription,
             userAgent,
             channels
@@ -65,6 +75,10 @@ export function createPushNotificationEndpoints(options: NotificationsPluginOpti
           if (!req.user) {
             return Response.json({ error: 'Authentication required' }, { status: 401 })
           }
+          const userId = recipientUserId(req)
+          if (userId === null) {
+            return Response.json(NOT_A_USERS_USER, { status: 403 })
+          }
 
           const body = await req.json?.()
           if (!body || !(typeof body === 'object' && 'endpoint' in body)) {
@@ -78,7 +92,7 @@ export function createPushNotificationEndpoints(options: NotificationsPluginOpti
           }
 
           const pushManager = new WebPushManager(webPushConfig, req.payload)
-          await pushManager.unsubscribe(req.user.id, endpoint)
+          await pushManager.unsubscribe(userId, endpoint)
 
           return Response.json({ success: true })
         } catch (error: any) {
@@ -110,6 +124,10 @@ export function createPushNotificationEndpoints(options: NotificationsPluginOpti
           if (!req.user) {
             return Response.json({ error: 'Authentication required' }, { status: 401 })
           }
+          const userId = recipientUserId(req)
+          if (userId === null) {
+            return Response.json(NOT_A_USERS_USER, { status: 403 })
+          }
 
           let body: unknown
           try {
@@ -125,7 +143,7 @@ export function createPushNotificationEndpoints(options: NotificationsPluginOpti
 
           const { action, notificationId, timestamp } = event
           console.log(
-            `[Notifications Plugin] Push notification event: ${action}${notificationId !== undefined ? ` (notification ${notificationId})` : ''}${timestamp !== undefined ? ` at ${timestamp}` : ''} by user ${req.user.id}`
+            `[Notifications Plugin] Push notification event: ${action}${notificationId !== undefined ? ` (notification ${notificationId})` : ''}${timestamp !== undefined ? ` at ${timestamp}` : ''} by user ${userId}`
           )
 
           return Response.json({ success: true })

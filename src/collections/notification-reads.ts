@@ -1,12 +1,12 @@
-import type { CollectionConfig } from 'payload'
+import type { Access, CollectionConfig } from 'payload'
 
 import { Forbidden } from 'payload'
 
 import type { NotificationsPluginOptions } from '../types.js'
 
-export const NOTIFICATION_READS_SLUG = 'notification-reads'
+import { createAdminCheck, recipientUserId, whenResolved } from '../access.js'
 
-const isAdminUser = (user: any) => Boolean(user?.role === 'admin')
+export const NOTIFICATION_READS_SLUG = 'notification-reads'
 
 const relationId = (value: unknown): null | number | string => {
   if (value === null || value === undefined) { return null }
@@ -25,11 +25,16 @@ const relationId = (value: unknown): null | number | string => {
  * /api/notifications/:id/read endpoint creates and removes them.
  */
 export function createNotificationReadsCollection(options: NotificationsPluginOptions): CollectionConfig {
-  const ownOrAdmin = ({ req }: { req: any }) => {
-    if (!req.user) { return false }
-    if (isAdminUser(req.user)) { return true }
-    return { user: { equals: req.user.id } }
-  }
+  const isAdmin = createAdminCheck(options)
+
+  // Receipts are owned by `users` documents, so a signed-in user of another
+  // auth collection owns none, even when their id equals a `users` id.
+  const ownOrAdmin: Access = ({ req }) =>
+    whenResolved(isAdmin(req), (admin) => {
+      if (admin) { return true }
+      const userId = recipientUserId(req)
+      return userId === null ? false : { user: { equals: userId } }
+    })
 
   const config: CollectionConfig = {
     slug: NOTIFICATION_READS_SLUG,
@@ -37,9 +42,9 @@ export function createNotificationReadsCollection(options: NotificationsPluginOp
       read: ownOrAdmin,
       // Non-admins may only record their own reads of broadcasts they can
       // see; the beforeChange hook below enforces that.
-      create: ({ req }: { req: any }) => Boolean(req.user),
+      create: ({ req }) => recipientUserId(req) !== null || isAdmin(req),
       delete: ownOrAdmin,
-      update: ({ req }: { req: any }) => isAdminUser(req.user),
+      update: ({ req }) => isAdmin(req),
     },
     admin: {
       defaultColumns: ['notification', 'user', 'readAt'],
@@ -70,11 +75,16 @@ export function createNotificationReadsCollection(options: NotificationsPluginOp
     hooks: {
       beforeChange: [
         async ({ data, operation, req }) => {
-          if (operation !== 'create' || !req.user || isAdminUser(req.user)) { return data }
+          if (operation !== 'create' || !req.user || (await isAdmin(req))) { return data }
 
           // A non-admin always records a read for themselves, and only for a
-          // broadcast their notifications read access lets them see.
-          data.user = req.user.id
+          // broadcast their notifications read access lets them see. A user
+          // of another auth collection cannot be the `user` of a receipt, so
+          // their write is refused instead of being stored under an id that
+          // belongs to someone in `users`.
+          const userId = recipientUserId(req)
+          if (userId === null) { throw new Forbidden(req.t) }
+          data.user = userId
           const notificationId = relationId(data.notification)
           const notification = notificationId === null
             ? null

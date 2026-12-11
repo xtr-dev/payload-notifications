@@ -4,7 +4,7 @@ import { describe, expect, test } from 'vitest'
 
 import { restrictRecipientUpdates } from './recipient-field-access'
 
-const isAdmin = (user: unknown) => (user as { role?: string } | undefined)?.role === 'admin'
+const isAdmin = (req: { user?: unknown }) => (req.user as { role?: string } | undefined)?.role === 'admin'
 const member = { id: 'user-1' }
 const admin = { id: 'admin-1', role: 'admin' }
 
@@ -103,6 +103,21 @@ describe('restrictRecipientUpdates', () => {
     )
     expect(await canUpdate(result, 'locked', admin)).toBe(false)
     expect(await canUpdate(result, 'locked', member)).toBe(false)
+  })
+
+  test('answers synchronously for a synchronous admin check, and with a promise for an asynchronous one', async () => {
+    // Host code that wraps a rule and tests its result directly must keep
+    // getting a boolean while the admin check itself is synchronous.
+    const titleRule = (result: Field[]) =>
+      (fieldAt(result, 'title') as { access: { update: (args: any) => unknown } }).access.update
+    expect(titleRule(restricted)({ req: { user: member } })).toBe(false)
+    expect(titleRule(restricted)({ req: { user: admin } })).toBe(true)
+
+    const asyncRestricted = restrictRecipientUpdates(fields, [], (req) => Promise.resolve(isAdmin(req)))
+    const pending = titleRule(asyncRestricted)({ req: { user: admin } })
+    expect(pending).toBeInstanceOf(Promise)
+    expect(await pending).toBe(true)
+    expect(await titleRule(asyncRestricted)({ req: { user: member } })).toBe(false)
   })
 
   test('does not modify the field objects it was given', () => {

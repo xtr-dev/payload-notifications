@@ -1,7 +1,10 @@
-import type { CollectionConfig, Endpoint, PayloadRequest } from 'payload'
+import type { Access, CollectionConfig, Endpoint, PayloadRequest } from 'payload'
+
+import { Forbidden } from 'payload'
 
 import type { NotificationsPluginOptions } from '../types.js'
 
+import { createAdminCheck, NOT_A_USERS_USER, recipientUserId, whenResolved } from '../access.js'
 import {
   CHANNEL_SUBSCRIPTIONS_SLUG,
   CONFIGURED_CHANNELS_KEY,
@@ -10,16 +13,20 @@ import {
   UnknownChannelError,
 } from '../utils/channelSubscriptions.js'
 
-const isAdminUser = (user: any) => Boolean(user?.role === 'admin')
-
 /**
  * Sets the signed-in user's own choice for the channel in the route. The user
  * always comes from the session, so these endpoints cannot change another
- * user's subscriptions.
+ * user's subscriptions. A user of another auth collection gets 403: channel
+ * choices are stored per `users` document, and that user's id may be the id
+ * of someone in `users`.
  */
 async function setOwnSubscription(req: PayloadRequest, subscribed: boolean): Promise<Response> {
   if (!req.user) {
     return Response.json({ error: 'Authentication required' }, { status: 401 })
+  }
+  const userId = recipientUserId(req)
+  if (userId === null) {
+    return Response.json(NOT_A_USERS_USER, { status: 403 })
   }
   try {
     const state = await setChannelSubscription({
@@ -27,7 +34,7 @@ async function setOwnSubscription(req: PayloadRequest, subscribed: boolean): Pro
       payload: req.payload,
       req,
       subscribed,
-      user: req.user.id,
+      user: userId,
     })
     return Response.json({ channel: state.id, subscribed: state.subscribed })
   } catch (error) {
@@ -49,7 +56,11 @@ const ownSubscriptionEndpoints: Endpoint[] = [
       if (!req.user) {
         return Response.json({ error: 'Authentication required' }, { status: 401 })
       }
-      const channels = await listChannelSubscriptions({ payload: req.payload, req, user: req.user.id })
+      const userId = recipientUserId(req)
+      if (userId === null) {
+        return Response.json(NOT_A_USERS_USER, { status: 403 })
+      }
+      const channels = await listChannelSubscriptions({ payload: req.payload, req, user: userId })
       return Response.json({ channels })
     },
     method: 'get',
@@ -70,18 +81,23 @@ const ownSubscriptionEndpoints: Endpoint[] = [
  * filters channels per browser/device.
  */
 export function createChannelSubscriptionsCollection(options: NotificationsPluginOptions): CollectionConfig {
-  const ownOrAdmin = ({ req }: { req: any }) => {
-    if (!req.user) { return false }
-    if (isAdminUser(req.user)) { return true }
-    return { user: { equals: req.user.id } }
-  }
+  const isAdmin = createAdminCheck(options)
+
+  // Rows are owned by `users` documents, so a signed-in user of another auth
+  // collection owns none, even when their id equals a `users` id.
+  const ownOrAdmin: Access = ({ req }) =>
+    whenResolved(isAdmin(req), (admin) => {
+      if (admin) { return true }
+      const userId = recipientUserId(req)
+      return userId === null ? false : { user: { equals: userId } }
+    })
 
   const config: CollectionConfig = {
     slug: CHANNEL_SUBSCRIPTIONS_SLUG,
     access: {
-      // Any signed-in user may create a row; the beforeChange hook makes a
-      // non-admin's row their own.
-      create: ({ req }: { req: any }) => Boolean(req.user),
+      // Any signed-in `users` user may create a row; the beforeChange hook
+      // makes a non-admin's row their own.
+      create: ({ req }) => recipientUserId(req) !== null || isAdmin(req),
       delete: ownOrAdmin,
       read: ownOrAdmin,
       update: ownOrAdmin,
@@ -123,13 +139,16 @@ export function createChannelSubscriptionsCollection(options: NotificationsPlugi
     ],
     hooks: {
       beforeChange: [
-        ({ data, req }: { data: any; req: any }) => {
+        async ({ data, req }) => {
           // Create and update both run this hook, so a non-admin can neither
           // create a row for another user nor move their own row to one.
           // Calls without a user (the Local API from server code) are trusted.
-          if (req.user && !isAdminUser(req.user)) {
-            data.user = req.user.id
-          }
+          if (!req.user || (await isAdmin(req))) { return data }
+          // A user of another auth collection cannot own a row. Refusing the
+          // write keeps it from being stored under a `users` id.
+          const userId = recipientUserId(req)
+          if (userId === null) { throw new Forbidden(req.t) }
+          data.user = userId
           return data
         },
       ],
