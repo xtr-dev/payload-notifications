@@ -1,8 +1,19 @@
 # @xtr-dev/payload-notifications
 
-[![npm version](https://badge.fury.io/js/@xtr-dev%2Fpayload-notifications.svg)](https://www.npmjs.com/package/@xtr-dev/payload-notifications)
+<p align="center">
+  <img src="https://raw.githubusercontent.com/xtr-dev/payload-notifications/main/.github/assets/logo.svg" width="96" height="96" alt="">
+</p>
+<p align="center">
+  <a href="https://www.npmjs.com/package/@xtr-dev/payload-notifications"><img src="https://img.shields.io/npm/v/@xtr-dev/payload-notifications" alt="npm version"></a>
+  <a href="https://github.com/xtr-dev/payload-notifications/actions/workflows/ci.yml"><img src="https://github.com/xtr-dev/payload-notifications/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="https://payloadcms.com"><img src="https://img.shields.io/npm/dependency-version/@xtr-dev/payload-notifications/peer/payload" alt="Payload peer dependency range"></a>
+  <a href="https://github.com/xtr-dev/payload-notifications#license"><img src="https://img.shields.io/npm/l/@xtr-dev/payload-notifications" alt="License"></a>
+  <a href="https://xtr-dev.github.io/payload-plugins/notifications/"><img src="https://img.shields.io/badge/docs-xtr--dev.github.io-informational" alt="Documentation"></a>
+</p>
 
 A [Payload](https://payloadcms.com) 3 plugin with the data model and API for an in-app notification inbox. Your server code creates notifications for one user or for everyone, and each signed-in user reads their own through Payload's REST, GraphQL or Local API.
+
+<p align="center"><img src="https://raw.githubusercontent.com/xtr-dev/payload-notifications/main/.github/assets/screenshots/admin-notifications-list.png" width="820" alt="The Notifications collection in the Payload admin panel, listing one broadcast to everyone and three notifications for a single recipient, with audience, recipient and read state columns."></p>
 
 Recipients are always documents of the auth collection with the slug `users`. The slug is not configurable, so users of any other auth collection (say `customers`) cannot receive notifications.
 
@@ -247,6 +258,8 @@ To change a single operation instead, replace that `access` function through [`c
 ## Sending notifications
 
 Create notifications from server code with the Local API, which skips access control by default. Admins can also create them through REST, GraphQL or the admin panel.
+
+<p align="center"><img src="https://raw.githubusercontent.com/xtr-dev/payload-notifications/main/.github/assets/screenshots/admin-compose-notification.png" width="820" alt="The admin panel form for a new notification, with a title, a two-paragraph message, customer@example.com as recipient and the Order Updates channel; the Audience field is left empty."></p>
 
 Who can see a notification depends on its `audience`:
 
