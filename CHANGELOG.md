@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.4.1](https://github.com/xtr-dev/payload-notifications/compare/v0.4.0...v0.4.1) - 2026-12-11
+
+### Fixes
+- delete read receipts before the notification so broadcasts with receipts can be deleted ([#63](https://github.com/xtr-dev/payload-notifications/issues/63)) ([4aa98ae](https://github.com/xtr-dev/payload-notifications/commit/4aa98ae067bbdc8cbab5f329a5c5b3392f5b1dd4))
+
+### Other
+- name the upgrade notes for 0.4.1 ([#64](https://github.com/xtr-dev/payload-notifications/issues/64)) ([3b1b964](https://github.com/xtr-dev/payload-notifications/commit/3b1b964447cc028cee184c20ddfe3c04c7898f61))
+- third README pass from the line-by-line review ([#62](https://github.com/xtr-dev/payload-notifications/issues/62)) ([e1e12bf](https://github.com/xtr-dev/payload-notifications/commit/e1e12bfeca4b2450e66f9158dd5c02defc76fe5b))
+
 ## [0.4.0](https://github.com/xtr-dev/payload-notifications/compare/v0.3.1...v0.4.0) - 2026-12-11
 
 ### Fixes

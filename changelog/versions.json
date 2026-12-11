@@ -3,6 +3,63 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "0.4.1",
+      "date": "2026-12-11",
+      "commit": "3b1b964",
+      "breaking": false,
+      "groups": {
+        "fixes": [
+          {
+            "type": "fix",
+            "scope": null,
+            "description": "delete read receipts before the notification so broadcasts with receipts can be deleted (#63)",
+            "commit": "4aa98ae",
+            "hash": "4aa98ae067bbdc8cbab5f329a5c5b3392f5b1dd4",
+            "author": "Bas",
+            "breaking": false,
+            "notes": [
+              {
+                "title": "Co-authored-by",
+                "text": "Claude Fable 5.2 <noreply@anthropic.com>"
+              }
+            ]
+          }
+        ],
+        "other": [
+          {
+            "type": "docs",
+            "scope": null,
+            "description": "name the upgrade notes for 0.4.1 (#64)",
+            "commit": "3b1b964",
+            "hash": "3b1b964447cc028cee184c20ddfe3c04c7898f61",
+            "author": "Bas",
+            "breaking": false,
+            "notes": [
+              {
+                "title": "Co-authored-by",
+                "text": "Claude Fable 5.2 <noreply@anthropic.com>"
+              }
+            ]
+          },
+          {
+            "type": "docs",
+            "scope": null,
+            "description": "third README pass from the line-by-line review (#62)",
+            "commit": "e1e12bf",
+            "hash": "e1e12bfeca4b2450e66f9158dd5c02defc76fe5b",
+            "author": "Bas",
+            "breaking": false,
+            "notes": [
+              {
+                "title": "Co-authored-by",
+                "text": "Claude Fable 5.2 <noreply@anthropic.com>"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "version": "0.4.0",
       "date": "2026-12-11",
       "commit": "69c3176",
