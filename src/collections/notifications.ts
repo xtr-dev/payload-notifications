@@ -1,8 +1,9 @@
-import type { Access, CollectionConfig, Field, Where } from 'payload'
+import type { Access, CollectionBeforeDeleteHook, CollectionConfig, Field, Where } from 'payload'
 
 import type { NotificationsPluginOptions } from '../types.js'
 
 import { createAdminCheck, recipientUserId, whenResolved } from '../access.js'
+import { asLastHook, deleteDependents } from '../utils/deleteDependents.js'
 import { defaultNotificationTransformer } from '../utils/richTextExtractor.js'
 import { WebPushManager } from '../utils/webPush.js'
 import {
@@ -13,6 +14,15 @@ import {
 } from './notification-audience.js'
 import { NOTIFICATION_READS_SLUG } from './notification-reads.js'
 import { restrictRecipientUpdates } from './recipient-field-access.js'
+
+/**
+ * Deletes a broadcast's read receipts along with it. This runs before the
+ * delete because a receipt's `notification` is required: on SQLite and
+ * Postgres the notification row cannot be deleted while a receipt still
+ * points at it.
+ */
+const deleteReadReceipts: CollectionBeforeDeleteHook = ({ id, req }) =>
+  deleteDependents({ id, collection: NOTIFICATION_READS_SLUG, field: 'notification', req })
 
 /**
  * Creates the notifications collection configuration
@@ -160,17 +170,9 @@ export function createNotificationsCollection(options: NotificationsPluginOption
     endpoints: markNotificationReadEndpoints,
     fields: allFields,
     hooks: {
-      afterDelete: [
-        async ({ id, req }) => {
-          await req.payload.delete({
-            collection: NOTIFICATION_READS_SLUG,
-            req,
-            where: { notification: { equals: id } },
-          })
-        },
-      ],
       afterOperation: [applyBroadcastReadState],
       beforeChange: [keepReadAtInStep],
+      beforeDelete: [deleteReadReceipts],
       beforeValidate: [deriveAudience],
     },
     labels,
@@ -337,5 +339,12 @@ export function createNotificationsCollection(options: NotificationsPluginOption
       options.recipientEditableFields ?? [],
       isAdmin,
     ),
+    // Also applied after the host's override: the receipt clean-up has to
+    // stay the last beforeDelete hook when the override adds hooks of its
+    // own, and has to be there when the override replaces `hooks`.
+    hooks: {
+      ...finalConfig.hooks,
+      beforeDelete: asLastHook(finalConfig.hooks?.beforeDelete, deleteReadReceipts),
+    },
   }
 }
