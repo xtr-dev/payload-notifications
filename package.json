@@ -25,6 +25,7 @@
   "types": "./src/index.ts",
   "files": [
     "dist",
+    "UPGRADING.md",
     "WEBPUSH.md"
   ],
   "scripts": {

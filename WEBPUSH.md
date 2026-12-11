@@ -67,7 +67,9 @@ With `autoPush`, each newly created notification is pushed:
 - **Default:** to the active subscriptions of its `recipient` that include the notification's `channel` (all of the recipient's subscriptions when the notification has no channel). A notification without a recipient, such as a broadcast, is **not** pushed unless you set `findSubscriptions`. A recipient who opted out of the notification's channel ([channel subscriptions](./README.md#channel-subscriptions)) gets no push, whatever their devices' `channels` say.
 - **With `findSubscriptions`:** to the subscription documents it returns. Channel opt-outs are not applied for you here; check `isSubscribedToChannel` from the main entry if they should be.
 
-Failures are logged and never fail the create. Subscriptions that answer 404 or 410 are marked `isActive: false`.
+Failures are logged through `payload.logger` and never fail the create. The log lines carry ids and status codes, not the title or body. Subscriptions that answer 404 or 410 are marked `isActive: false`.
+
+The default delivery has a known problem with channels on Postgres and MongoDB, described under [Limits and caveats](./README.md#limits-and-caveats).
 
 Example: push personal notifications to their recipient and broadcasts to every subscriber, filtered by channel.
 
@@ -161,7 +163,7 @@ await push.sendToRecipient(userId, 'Order shipped', 'Your order #12345 is on its
 
 ## Endpoints
 
-Registered only when `webPush.enabled` is true. There is no HTTP endpoint for sending pushes.
+Registered only when `webPush.enabled` is true. There is no HTTP endpoint for sending pushes. Where auth is required, a request without a session gets 401, and a signed-in user who is not a document of the `users` collection gets 403.
 
 | Endpoint | Auth | Body |
 |----------|------|------|

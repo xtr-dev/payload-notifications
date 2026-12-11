@@ -1,6 +1,6 @@
 # @xtr-dev/payload-notifications
 
-Payload 3 plugin: a `notifications` collection (personal and broadcast, channels, per-user read state) plus optional web push. User docs are in README.md and WEBPUSH.md; keep them in sync with behaviour changes.
+Payload 3 plugin: a `notifications` collection (personal and broadcast, channels, per-user read state) plus optional web push. User docs are in README.md, WEBPUSH.md and UPGRADING.md; keep them in sync with behaviour changes.
 
 ## Commands
 
@@ -44,6 +44,6 @@ src/
 
 ## Conventions
 
-- PR titles are conventional commits (`fix(push): ...`, `feat!: ...` for breaking). Breaking changes need a migration note in the PR body and README "Upgrade notes".
+- PR titles are conventional commits (`fix(push): ...`, `feat!: ...` for breaking). Breaking changes need a migration note in the PR body and in UPGRADING.md (shipped in the npm package; the README only points to it).
 - Never bump `package.json` versions in PRs. Releases run manually via the Release workflow (`.github/workflows/release.yml`, xtr-dev/changelog), which derives the version and CHANGELOG.md from commits.
 - Add tests for behaviour changes: unit specs next to the source, integration in `dev/int.spec.ts`, or in a `dev/<topic>.int.spec.ts` of its own when the test needs a different Payload config.
