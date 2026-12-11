@@ -4,7 +4,7 @@ What to do when you update the package, newest version first. This is a 0.x pack
 
 On Postgres and SQLite, a release marked **Schema** needs a migration: `payload migrate:create`, then `payload migrate`. MongoDB needs none.
 
-## Unreleased
+## 0.4.1
 
 No schema change.
 
