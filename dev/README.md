@@ -23,4 +23,20 @@ To try it, open `/demo`, enable notifications, then create a notification in the
 
 ## Tests
 
-`dev/int.spec.ts` runs with `pnpm test:int` against a scratch database (`dev/int-test.db`); `dev/e2e.spec.ts` runs with `pnpm test:e2e` (Playwright).
+`pnpm test:int` runs the unit specs in `src/` and the integration specs `dev/int.spec.ts` and `dev/*.int.spec.ts`. Each integration spec gets a scratch SQLite database of its own (`dev/int-test-<spec>.db`), deleted at the start of the run. `dev/e2e.spec.ts` runs with `pnpm test:e2e` (Playwright).
+
+### On Postgres or MongoDB
+
+CI runs on SQLite only. To run the same specs on another database, install its adapter in your checkout without committing it, and set `TEST_DATABASE_URL`:
+
+```bash
+pnpm add -D @payloadcms/db-postgres@3.94.2   # or @payloadcms/db-mongodb, same version as payload
+docker run -d --rm -p 127.0.0.1:55432:5432 -e POSTGRES_PASSWORD=postgres postgres:16
+TEST_DATABASE_URL=postgres://postgres:postgres@127.0.0.1:55432/notifications pnpm test:int
+```
+
+```bash
+TEST_DATABASE_URL='mongodb://127.0.0.1:27017/notifications?replicaSet=rs0' pnpm test:int
+```
+
+Each spec uses a database of its own, named after the one in the URL plus the spec name (`notifications_dev`, `notifications_access`, ...), and **empties it when it connects**. Point the URL at a server you use for tests only. The suite has been run this way on Postgres 16 and on MongoDB 7 as a single-node replica set.

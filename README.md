@@ -51,7 +51,7 @@ const { docs } = await payload.find({ collection: 'notifications', overrideAcces
 | Payload | `^3.37.0` (peer dependency). The test suite runs on 3.94.2 only, so older versions in the range are untested |
 | React | `^18.2.0 \|\| ^19.0.0` (peer dependency). Only the `usePushNotifications` hook in `/client` uses it |
 | Node.js | `^18.20.2 \|\| >=20.9.0`. The package is ESM only |
-| Database | MongoDB, Postgres and SQLite adapters. CI runs on SQLite. The access rules, the quick start and the unread query were also run on Postgres 16 and MongoDB 7. Web push has a [known problem](#limits-and-caveats) on Postgres and MongoDB |
+| Database | MongoDB, Postgres and SQLite adapters. CI runs on SQLite. The access rules, the quick start and the unread query were also run on Postgres 16 and MongoDB 7. |
 | Your config | An auth collection with the slug `users`. All recipients live there. If you define no auth collection at all, Payload adds a `users` collection and the plugin uses that |
 | Admins | Either a `role` field on `users` whose value `'admin'` marks an admin, or your own rule in the [`isAdmin` option](#using-a-different-admin-rule) |
 
@@ -401,7 +401,7 @@ An opt-out is a preference, not access control. The notification is still stored
 
 Two related things are easy to confuse with it:
 
-- The **`channels` of a push subscription** are the channel ids one browser asked for when it subscribed to web push. They filter per browser, and the user's opt-out comes first. See [Subscribing in the browser](https://github.com/xtr-dev/payload-notifications/blob/main/WEBPUSH.md#4-subscribing-in-the-browser).
+- The **`channels` of a push subscription** are the channel ids one browser asked for when it subscribed to web push. A subscription without channels receives every channel, and one with channels only those. The user's opt-out comes first. See [Subscribing in the browser](https://github.com/xtr-dev/payload-notifications/blob/main/WEBPUSH.md#4-subscribing-in-the-browser).
 - **`webPush.findSubscriptions`** is a function you can supply that returns the push subscriptions a notification is pushed to, in place of the default lookup by `recipient`. Opt-outs are not applied to its result. See [Automatic pushes](https://github.com/xtr-dev/payload-notifications/blob/main/WEBPUSH.md#automatic-pushes).
 
 If you deliver through `findSubscriptions` or through other means such as email, call `isSubscribedToChannel` yourself before sending.
@@ -595,7 +595,6 @@ Deleting a user through Payload also deletes their personal notifications, read 
 ## Limits and caveats
 
 - **One recipient collection.** Recipients are always documents in `users`, see [Access](#access).
-- **Web push with channels on Postgres and MongoDB.** The default delivery filters subscriptions by channel in the database. On Postgres that query fails for a notification that has a channel, so no push is sent and an error is logged. On MongoDB a browser that subscribed without choosing channels gets no push for a notification that has a channel. SQLite is not affected, and neither are notifications without a channel or pushes sent through `findSubscriptions`.
 - **Clean-up needs a delete through Payload.** A user's notification data is not removed when the user row is deleted directly in the database. If you rely on the `users` collection Payload adds when you define no auth collection, the clean-up is attached when Payload starts, and a dev server that reloads a changed config loses it until it is restarted.
 - **No tenant scoping.** A broadcast is visible to every user of `users`.
 - **No retention.** Notifications are kept until you delete them.
