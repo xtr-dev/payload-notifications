@@ -1,4 +1,4 @@
-# @xtr-dev/payload-notifications
+# Payload Notifications
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/xtr-dev/payload-notifications/main/.github/assets/logo.svg" width="96" height="96" alt="">
