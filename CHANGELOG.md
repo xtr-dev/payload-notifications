@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.4.0](https://github.com/xtr-dev/payload-notifications/compare/v0.3.1...v0.4.0) - 2026-12-11
+
+### Fixes
+- **push:** deliver pushes for notifications with a channel on Postgres and MongoDB ([#61](https://github.com/xtr-dev/payload-notifications/issues/61)) ([69c3176](https://github.com/xtr-dev/payload-notifications/commit/69c3176502be56a04376f42fa5c7d689256d907a))
+- check the user's auth collection in access rules, add isAdmin, attach user clean-up to the default users collection ([#59](https://github.com/xtr-dev/payload-notifications/issues/59)) ([d320b3d](https://github.com/xtr-dev/payload-notifications/commit/d320b3d9a1356125dd8c9ca4e450b12b5b881814))
+
+### Other
+- second README pass, and move the upgrade notes to UPGRADING.md ([#60](https://github.com/xtr-dev/payload-notifications/issues/60)) ([d837d6f](https://github.com/xtr-dev/payload-notifications/commit/d837d6f41cbe57f858dc1a94b511a164029f6da4))
+
 ## [0.3.1](https://github.com/xtr-dev/payload-notifications/compare/v0.3.0...v0.3.1) - 2026-12-11
 
 ### Fixes

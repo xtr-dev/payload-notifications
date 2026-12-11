@@ -3,6 +3,63 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "0.4.0",
+      "date": "2026-12-11",
+      "commit": "69c3176",
+      "breaking": false,
+      "groups": {
+        "fixes": [
+          {
+            "type": "fix",
+            "scope": "push",
+            "description": "deliver pushes for notifications with a channel on Postgres and MongoDB (#61)",
+            "commit": "69c3176",
+            "hash": "69c3176502be56a04376f42fa5c7d689256d907a",
+            "author": "Bas",
+            "breaking": false,
+            "notes": [
+              {
+                "title": "Co-authored-by",
+                "text": "Claude Fable 5.2 <noreply@anthropic.com>"
+              }
+            ]
+          },
+          {
+            "type": "fix",
+            "scope": null,
+            "description": "check the user's auth collection in access rules, add isAdmin, attach user clean-up to the default users collection (#59)",
+            "commit": "d320b3d",
+            "hash": "d320b3d9a1356125dd8c9ca4e450b12b5b881814",
+            "author": "Bas",
+            "breaking": false,
+            "notes": [
+              {
+                "title": "Co-authored-by",
+                "text": "Claude Fable 5.2 <noreply@anthropic.com>"
+              }
+            ]
+          }
+        ],
+        "other": [
+          {
+            "type": "docs",
+            "scope": null,
+            "description": "second README pass, and move the upgrade notes to UPGRADING.md (#60)",
+            "commit": "d837d6f",
+            "hash": "d837d6f41cbe57f858dc1a94b511a164029f6da4",
+            "author": "Bas",
+            "breaking": false,
+            "notes": [
+              {
+                "title": "Co-authored-by",
+                "text": "Claude Fable 5.2 <noreply@anthropic.com>"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "version": "0.3.1",
       "date": "2026-12-11",
       "commit": "604880a",
