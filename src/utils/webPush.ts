@@ -18,6 +18,27 @@ export class PushSubscriptionOwnershipError extends Error {
 }
 
 /**
+ * Whether a push subscription (one browser or device) takes pushes for
+ * `channel`. A subscription whose `channels` is missing, null or empty has no
+ * filter and takes every channel; otherwise it takes only the channels it
+ * lists. A push without a channel goes to every subscription.
+ *
+ * This is decided here and not in a database query because the adapters store
+ * "no channels" differently: MongoDB keeps an empty array on the document,
+ * which an `exists: false` query does not match, while the SQL adapters keep
+ * no rows for it. On Postgres the stored values are an enum of the configured
+ * channel ids, so a query can also only compare against those ids.
+ */
+export function subscriptionReceivesChannel(
+  subscription: { channels?: null | string[] },
+  channel: null | string | undefined,
+): boolean {
+  if (!channel) { return true }
+  const { channels } = subscription
+  return !Array.isArray(channels) || channels.length === 0 || channels.includes(channel)
+}
+
+/**
  * Web Push utility class for handling push notifications
  */
 export class WebPushManager {
@@ -76,7 +97,9 @@ export class WebPushManager {
   }
 
   /**
-   * Send push notification to all active subscriptions for a recipient.
+   * Send push notification to all active subscriptions for a recipient. With
+   * `options.channel`, subscriptions that list channels are skipped unless
+   * they list that one; subscriptions without channels always receive it.
    * Nothing is sent to a user who opted out of `options.channel` in the
    * channel-subscriptions collection; the result is then an empty array.
    */
@@ -122,26 +145,23 @@ export class WebPushManager {
       whereConditions.push({ user: { equals: recipientId } })
     }
 
-    // Add channel filtering if specified
-    if (options?.channel) {
-      whereConditions.push({
-        or: [
-          { channels: { contains: options.channel } },
-          { channels: { contains: 'all' } },
-          { channels: { exists: false } }, // Handle subscriptions without channels field (backwards compatibility)
-        ],
-      })
-    }
-
-    // Get all active push subscriptions for the user filtered by channel
-    const subscriptions = await this.payload.find({
+    // The channel filter is applied to the loaded documents and not in the
+    // query, because the databases disagree on how "no channels" is stored
+    // and matched (see subscriptionReceivesChannel). Pagination is off so the
+    // filter sees every device of the recipient, not the first page.
+    const { docs } = await this.payload.find({
       collection: 'push-subscriptions',
+      depth: 0,
+      pagination: false,
       where: {
         and: whereConditions,
       },
     })
+    const subscriptions = docs.filter((subscription) =>
+      subscriptionReceivesChannel(subscription as { channels?: null | string[] }, options?.channel),
+    )
 
-    if (subscriptions.docs.length === 0) {
+    if (subscriptions.length === 0) {
       return []
     }
 
@@ -161,7 +181,7 @@ export class WebPushManager {
     })
 
     const results = await Promise.allSettled(
-      subscriptions.docs.map(async (sub: any) => {
+      subscriptions.map(async (sub: any) => {
         try {
           const pushSub: PushSubscription = {
             endpoint: sub.endpoint,

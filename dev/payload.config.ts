@@ -3,7 +3,7 @@ import {sqliteAdapter} from "@payloadcms/db-sqlite"
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { notificationsPlugin } from '@xtr-dev/payload-notifications'
 import path from 'path'
-import { buildConfig } from 'payload'
+import { buildConfig, type DatabaseAdapterObj } from 'payload'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
@@ -16,7 +16,13 @@ if (!process.env.ROOT_DIR) {
   process.env.ROOT_DIR = dirname
 }
 
-export default buildConfig({
+/**
+ * The dev app's config on a given database. The dev server uses the SQLite
+ * default export below; dev/int.spec.ts builds the same config on the
+ * database its run was pointed at, so the suite covers the dev app's
+ * collections, seed and plugin options on Postgres and MongoDB as well.
+ */
+export const devConfig = (db: DatabaseAdapterObj) => buildConfig({
   admin: {
     importMap: {
       baseDir: path.resolve(dirname),
@@ -54,11 +60,7 @@ export default buildConfig({
       ],
     },
   ],
-  db: sqliteAdapter({
-    client: {
-      url: process.env.DATABASE_URI || 'file:./dev.db',
-    },
-  }),
+  db,
   editor: lexicalEditor(),
   onInit: async (payload) => {
     await seed(payload)
@@ -142,3 +144,9 @@ export default buildConfig({
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
 })
+
+export default devConfig(sqliteAdapter({
+  client: {
+    url: process.env.DATABASE_URI || 'file:./dev.db',
+  },
+}))

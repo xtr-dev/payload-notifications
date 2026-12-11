@@ -1,6 +1,5 @@
 import type { Payload, SanitizedConfig } from 'payload'
 
-import config from '@payload-config'
 import { GRAPHQL_POST } from '@payloadcms/next/routes'
 import {
   getUnsubscribedChannels,
@@ -11,11 +10,14 @@ import {
   UnknownChannelError,
   unsubscribeFromChannel,
 } from '@xtr-dev/payload-notifications'
-import { rm } from 'fs/promises'
-import { basename } from 'path'
 import { createPayloadRequest, getPayload, handleEndpoints } from 'payload'
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 import webpush from 'web-push'
+
+import { testDatabase } from './helpers/testing.js'
+import { devConfig } from './payload.config.js'
+
+const config = devConfig(await testDatabase('dev'))
 
 // The channel ids configured in dev/payload.config.ts — the plugin must turn
 // exactly these into the select options on both generated collections.
@@ -50,22 +52,6 @@ const callEndpoint = async (
 }
 
 beforeAll(async () => {
-  // The scratch database is deleted so every run starts from an empty schema
-  // and the seed. Gated on the exact int-test.db filename (not a suffix
-  // match, which would also wipe e.g. not-int-test.db) because DATABASE_URI
-  // is the same variable dev/payload.config.ts reads for the dev server, and
-  // it can arrive from the shell or dev/.env (vitest.config.js loads that
-  // file) pointing at a real database — an inherited
-  // DATABASE_URI=file:./dev.db may redirect the suite, but must never delete
-  // the dev data.
-  const uri = process.env.DATABASE_URI
-  if (uri?.startsWith('file:') && basename(uri.slice('file:'.length)) === 'int-test.db') {
-    const dbPath = uri.slice('file:'.length)
-    await Promise.all(
-      [dbPath, `${dbPath}-wal`, `${dbPath}-shm`].map((p) => rm(p, { force: true })),
-    )
-  }
-
   payload = await getPayload({ config })
   resolvedConfig = payload.config
 })
@@ -560,11 +546,15 @@ describe('notification audience, access and per-user read state', () => {
       data: { message: message('k'), recipient: doomed.id, title: 'Your booking KC-123 is confirmed' },
     })
 
-    // Deleting the row directly skips hooks, so the SQL foreign key sets the
-    // recipient to null. The notification must stay personal and hidden.
+    // Deleting the row directly skips hooks. On the SQL adapters the foreign
+    // key then sets the recipient to null; MongoDB has no foreign keys and
+    // keeps the id of the deleted user. Either way the notification must stay
+    // personal and hidden.
     await payload.db.deleteOne({ collection: 'users', where: { id: { equals: doomed.id } } })
     const orphan = await payload.findByID({ id: personal.id, collection: 'notifications' })
-    expect(orphan.recipient ?? null).toBeNull()
+    if (payload.db.name !== 'mongoose') {
+      expect(orphan.recipient ?? null).toBeNull()
+    }
     expect(orphan.audience).toBe('user')
 
     const { docs } = await payload.find({
@@ -724,10 +714,13 @@ describe('recipient field allowlist (recipientEditableFields)', () => {
     const { user: other } = await createUser('customer')
     const notification = await createPersonal(member.id)
 
+    // The GraphQL type of a document id follows the database: numeric ids on
+    // the SQL adapters, ObjectId strings on MongoDB.
+    const idType = payload.db.defaultIDType === 'number' ? 'Int' : 'String'
     const response = await GRAPHQL_POST(config)(
       new Request('http://localhost:3000/api/graphql', {
         body: JSON.stringify({
-          query: `mutation ($id: Int!, $data: mutationNotificationUpdateInput!) {
+          query: `mutation ($id: ${idType}!, $data: mutationNotificationUpdateInput!) {
             updateNotification(id: $id, data: $data) { id }
           }`,
           variables: { id: notification.id, data: attemptedChange(other.id) },
@@ -1043,14 +1036,109 @@ describe('channel subscriptions', () => {
     }
   })
 
+  describe('per-device channels of push subscriptions', () => {
+    const mockPushService = () => {
+      const sendNotification = vi
+        .spyOn(webpush, 'sendNotification')
+        .mockResolvedValue({ body: '', headers: {}, statusCode: 201 })
+      const setVapidDetails = vi.spyOn(webpush, 'setVapidDetails').mockImplementation(() => undefined)
+      return {
+        restore: () => {
+          sendNotification.mockRestore()
+          setVapidDetails.mockRestore()
+        },
+        sendNotification,
+      }
+    }
+
+    test('a device without channels gets every channel, a device with channels only those', async () => {
+      const { token, user } = await createUser()
+      const prefix = `https://push.example/device-${user.id}-`
+      const device = (name: string, channels?: ('general' | 'orders')[] | null, isActive = true) =>
+        payload.create({
+          collection: 'push-subscriptions',
+          data: { auth: 'auth-key', channels, endpoint: `${prefix}${name}`, isActive, p256dh: 'p256dh-key', user: user.id },
+        })
+
+      // The three ways a subscription can be without channels. The first is
+      // what a browser stores when it subscribes to everything; how the
+      // database keeps it differs per adapter.
+      const subscribed = await rest('/push-notifications/subscribe', 'POST', token, {
+        channels: [],
+        subscription: { endpoint: `${prefix}browser-all`, keys: { auth: 'auth-key', p256dh: 'p256dh-key' } },
+        userAgent: 'integration test',
+      })
+      expect(subscribed.status).toBe(200)
+      await device('unset')
+      await device('null', null)
+
+      await device('orders', ['orders'])
+      await device('general-orders', ['general', 'orders'])
+      await device('inactive-general', ['general'], false)
+
+      const push = mockPushService()
+      const pushedTo = async (channel?: 'general' | 'marketing' | 'orders') => {
+        push.sendNotification.mockClear()
+        await payload.create({
+          collection: 'notifications',
+          data: { channel, message: message('hello'), recipient: user.id, title: `To ${channel}` },
+        })
+        return push.sendNotification.mock.calls.map(([sub]) => sub.endpoint.slice(prefix.length)).sort()
+      }
+
+      try {
+        const withoutChannels = ['browser-all', 'null', 'unset']
+        expect(await pushedTo('general')).toEqual([...withoutChannels, 'general-orders'].sort())
+        expect(await pushedTo('orders')).toEqual([...withoutChannels, 'general-orders', 'orders'].sort())
+        expect(await pushedTo('marketing')).toEqual(withoutChannels)
+        // A notification without a channel goes to every active device.
+        expect(await pushedTo()).toEqual([...withoutChannels, 'general-orders', 'orders'].sort())
+      } finally {
+        push.restore()
+      }
+    })
+
+    test('every device of a recipient is pushed to, however many there are', async () => {
+      const { user } = await createUser()
+      // More devices than one page of a paginated query holds.
+      const deviceCount = 12
+      for (let index = 0; index < deviceCount; index++) {
+        await payload.create({
+          collection: 'push-subscriptions',
+          data: {
+            auth: 'auth-key',
+            endpoint: `https://push.example/many-${user.id}-${index}`,
+            isActive: true,
+            p256dh: 'p256dh-key',
+            user: user.id,
+          },
+        })
+      }
+
+      const push = mockPushService()
+      try {
+        await payload.create({
+          collection: 'notifications',
+          data: { channel: 'general', message: message('hello'), recipient: user.id, title: 'To all devices' },
+        })
+        expect(push.sendNotification).toHaveBeenCalledTimes(deviceCount)
+      } finally {
+        push.restore()
+      }
+    })
+  })
+
   test('subscribedChannelsWhere hides opted-out channels from an inbox query', async () => {
     const { user } = await createUser()
-    const create = (title: string, data: { channel?: 'general' | 'marketing'; recipient?: number }) =>
+    const create = (title: string, data: { channel?: 'general' | 'marketing' | null; recipient?: number }) =>
       payload.create({ collection: 'notifications', data: { ...data, message: message(title), title } })
 
     const personalMarketing = await create('personal marketing', { channel: 'marketing', recipient: user.id })
     const personalGeneral = await create('personal general', { channel: 'general', recipient: user.id })
     const personalNoChannel = await create('personal no channel', { recipient: user.id })
+    // An explicit null is what the admin panel sends when the select is
+    // cleared, and MongoDB stores it as such instead of leaving the field out.
+    const personalNullChannel = await create('personal null channel', { channel: null, recipient: user.id })
     const broadcastMarketing = await create('broadcast marketing', { channel: 'marketing' })
     const broadcastNoChannel = await create('broadcast no channel', {})
 
@@ -1066,6 +1154,7 @@ describe('channel subscriptions', () => {
     const ids = docs.map((doc) => doc.id)
     expect(ids).toContain(personalGeneral.id)
     expect(ids).toContain(personalNoChannel.id)
+    expect(ids).toContain(personalNullChannel.id)
     expect(ids).toContain(broadcastNoChannel.id)
     expect(ids).not.toContain(personalMarketing.id)
     expect(ids).not.toContain(broadcastMarketing.id)
