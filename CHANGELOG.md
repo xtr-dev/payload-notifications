@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.3.1](https://github.com/xtr-dev/payload-notifications/compare/v0.3.0...v0.3.1) - 2026-12-11
+
+### Fixes
+- **dev:** run the dev app under Turbopack again ([#55](https://github.com/xtr-dev/payload-notifications/issues/55)) ([3566e0b](https://github.com/xtr-dev/payload-notifications/commit/3566e0bf6aab54297023212ef4e3cae9826d05b5))
+
+### Other
+- rewrite the README and make the 0.2.0 audience backfill safe ([#58](https://github.com/xtr-dev/payload-notifications/issues/58)) ([604880a](https://github.com/xtr-dev/payload-notifications/commit/604880a3b35c28d92caf6c3537d971a18e17354e))
+- ignore .next in ESLint and drop unused database devDependencies ([#57](https://github.com/xtr-dev/payload-notifications/issues/57)) ([7cb9b30](https://github.com/xtr-dev/payload-notifications/commit/7cb9b3084693532a9e1e9fd775ce93319712a86a))
+- **deps:** override dev-only transitive dependencies with audit advisories ([#56](https://github.com/xtr-dev/payload-notifications/issues/56)) ([4c64ac0](https://github.com/xtr-dev/payload-notifications/commit/4c64ac0db23e2c171013395d4e51147a90909600))
+
 ## [0.3.0](https://github.com/xtr-dev/payload-notifications/compare/v0.2.1...v0.3.0) - 2026-11-27
 
 ### Breaking

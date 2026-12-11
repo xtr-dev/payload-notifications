@@ -3,6 +3,78 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "0.3.1",
+      "date": "2026-12-11",
+      "commit": "604880a",
+      "breaking": false,
+      "groups": {
+        "fixes": [
+          {
+            "type": "fix",
+            "scope": "dev",
+            "description": "run the dev app under Turbopack again (#55)",
+            "commit": "3566e0b",
+            "hash": "3566e0bf6aab54297023212ef4e3cae9826d05b5",
+            "author": "Bas",
+            "breaking": false,
+            "notes": [
+              {
+                "title": "Co-authored-by",
+                "text": "Claude Fable 5.2 <noreply@anthropic.com>"
+              }
+            ]
+          }
+        ],
+        "other": [
+          {
+            "type": "docs",
+            "scope": null,
+            "description": "rewrite the README and make the 0.2.0 audience backfill safe (#58)",
+            "commit": "604880a",
+            "hash": "604880a3b35c28d92caf6c3537d971a18e17354e",
+            "author": "Bas",
+            "breaking": false,
+            "notes": [
+              {
+                "title": "Co-authored-by",
+                "text": "Claude Fable 5.2 <noreply@anthropic.com>"
+              }
+            ]
+          },
+          {
+            "type": "chore",
+            "scope": null,
+            "description": "ignore .next in ESLint and drop unused database devDependencies (#57)",
+            "commit": "7cb9b30",
+            "hash": "7cb9b3084693532a9e1e9fd775ce93319712a86a",
+            "author": "Bas",
+            "breaking": false,
+            "notes": [
+              {
+                "title": "Co-authored-by",
+                "text": "Claude Fable 5.2 <noreply@anthropic.com>"
+              }
+            ]
+          },
+          {
+            "type": "chore",
+            "scope": "deps",
+            "description": "override dev-only transitive dependencies with audit advisories (#56)",
+            "commit": "4c64ac0",
+            "hash": "4c64ac0db23e2c171013395d4e51147a90909600",
+            "author": "Bas",
+            "breaking": false,
+            "notes": [
+              {
+                "title": "Co-authored-by",
+                "text": "Claude Fable 5.2 <noreply@anthropic.com>"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "version": "0.3.0",
       "date": "2026-11-27",
       "commit": "55ccb3e",
