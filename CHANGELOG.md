@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.5.0](https://github.com/xtr-dev/payload-notifications/compare/v0.4.2...v0.5.0) - 2026-12-12
+
+### Breaking
+- remove createPushSubscriptionsCollection and createPushNotificationEndpoints from /rsc ([#73](https://github.com/xtr-dev/payload-notifications/issues/73)) ([9ca77d2](https://github.com/xtr-dev/payload-notifications/commit/9ca77d28379fdc40f00237c104c957eeb5428f8c))
+
+### Fixes
+- stop publishing declaration maps that point at unpublished sources ([#74](https://github.com/xtr-dev/payload-notifications/issues/74)) ([2a81637](https://github.com/xtr-dev/payload-notifications/commit/2a81637e4f9193010272f655b9b0797a5fcdf6cf))
+
+### Other
+- name the 0.5.0 section in the upgrade guide ([#75](https://github.com/xtr-dev/payload-notifications/issues/75)) ([7555944](https://github.com/xtr-dev/payload-notifications/commit/7555944cb7e08447298f9c432ddca13a9f6e7e60))
+- remove the template's example Playwright test and set the author to xtr.dev ([#72](https://github.com/xtr-dev/payload-notifications/issues/72)) ([5724adc](https://github.com/xtr-dev/payload-notifications/commit/5724adcb6e2c07bc2e0318126812ec98dd9458f2))
+- add knip, drop unused devDependencies and a template leftover ([#71](https://github.com/xtr-dev/payload-notifications/issues/71)) ([9da115d](https://github.com/xtr-dev/payload-notifications/commit/9da115d9091617a1f2c63bd4984f1546cb0aad7f))
+- fix forward references and two incomplete claims in the README ([#70](https://github.com/xtr-dev/payload-notifications/issues/70)) ([f6e8185](https://github.com/xtr-dev/payload-notifications/commit/f6e818502b46ce9145d060f7453286cc2f058971))
+- link the docs badge to plugins.xtr.dev ([#69](https://github.com/xtr-dev/payload-notifications/issues/69)) ([667f84c](https://github.com/xtr-dev/payload-notifications/commit/667f84cb9c6c52a7353053a4302a0271deb026f5))
+
 ## [0.4.2](https://github.com/xtr-dev/payload-notifications/compare/v0.4.1...v0.4.2) - 2026-12-11
 
 ### Other
