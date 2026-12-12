@@ -1,10 +1,9 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
   // The package entry points (`.`, `./client`, `./rsc`) come from `exports` in
-  // package.json, the test files from vitest.config.js and playwright.config.js,
-  // and scripts/*.mjs from the package.json scripts that run them. Only the dev
-  // app needs to be listed: it lives in dev/, where knip's Next.js plugin does
-  // not look.
+  // package.json, the test files from vitest.config.js, and scripts/*.mjs from
+  // the package.json scripts that run them. Only the dev app needs to be
+  // listed: it lives in dev/, where knip's Next.js plugin does not look.
   "entry": [
     // Payload loads this through PAYLOAD_CONFIG_PATH and the `@payload-config` alias.
     "dev/payload.config.ts",

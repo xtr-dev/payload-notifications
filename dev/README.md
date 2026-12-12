@@ -23,7 +23,7 @@ To try it, open `/demo`, enable notifications, then create a notification in the
 
 ## Tests
 
-`pnpm test:int` runs the unit specs in `src/` and the integration specs `dev/int.spec.ts` and `dev/*.int.spec.ts`. Each integration spec gets a scratch SQLite database of its own (`dev/int-test-<spec>.db`), deleted at the start of the run. `dev/e2e.spec.ts` runs with `pnpm test:e2e` (Playwright).
+`pnpm test:int` runs the unit specs in `src/` and the integration specs `dev/int.spec.ts` and `dev/*.int.spec.ts`. Each integration spec gets a scratch SQLite database of its own (`dev/int-test-<spec>.db`), deleted at the start of the run.
 
 ### On Postgres or MongoDB
 
