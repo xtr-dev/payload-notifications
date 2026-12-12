@@ -33,6 +33,18 @@ try {
     throw new Error('pnpm pack did not produce a .tgz in the scratch directory')
   }
 
+  // A declaration map points an editor's "go to definition" at src/*.ts,
+  // which the package does not ship (`files` lists dist/ only), so a packed
+  // one is a dead link for every consumer.
+  const declarationMaps = execFileSync('tar', ['-tf', join(scratch, tarballName)], { encoding: 'utf8' })
+    .split('\n')
+    .filter((entry) => entry.endsWith('.d.ts.map'))
+  if (declarationMaps.length > 0) {
+    throw new Error(
+      `The packed tarball contains ${declarationMaps.length} declaration map(s), for example ${declarationMaps[0]}. Keep declarationMap off in tsconfig.json.`,
+    )
+  }
+
   const consumer = join(scratch, 'consumer')
   const pkgDir = join(consumer, 'node_modules', '@xtr-dev', 'payload-notifications')
   mkdirSync(pkgDir, { recursive: true })
