@@ -18,10 +18,11 @@ export const USERS_SLUG = 'users'
  * `req.user.id` with a `recipient` without looking at the collection would
  * show user 1's notifications to customer 1.
  *
- * Payload's authentication strategies always set `user.collection`. A user
- * passed to the Local API by server code may be a plain document without it;
- * such a document is taken to be a `users` document, because the caller is
- * trusted code and the property is absent from what `payload.find` returns.
+ * Payload's authentication strategies always set `user.collection`, and on
+ * Payload 3.94.2 the auth documents that `find`, `findByID`, `create` and
+ * `login` return carry it too. A user that server code builds by hand and
+ * passes to the Local API, such as `{ id }`, may lack it; such an object is
+ * taken to be a `users` document, because the caller is trusted code.
  */
 export const recipientUserId = (req: Pick<PayloadRequest, 'user'>): null | number | string => {
   const user = req.user as { collection?: string; id?: number | string } | null | undefined
