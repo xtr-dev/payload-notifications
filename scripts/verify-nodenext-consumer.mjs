@@ -146,7 +146,7 @@ try {
       "import type { NotificationsPluginOptions, NotificationChannel, WebPushConfig } from '@xtr-dev/payload-notifications'",
       "import { ClientPushManager, serviceWorkerCode, usePushNotifications } from '@xtr-dev/payload-notifications/client'",
       "import type { PushSubscriptionData } from '@xtr-dev/payload-notifications/client'",
-      "import { WebPushManager, createPushNotificationEndpoints, createPushSubscriptionsCollection } from '@xtr-dev/payload-notifications/rsc'",
+      "import { WebPushManager } from '@xtr-dev/payload-notifications/rsc'",
       "import type { PushSubscription } from '@xtr-dev/payload-notifications/rsc'",
       '',
       "const options: NotificationsPluginOptions = { channels: [{ id: 'default', name: 'Default' }] }",
@@ -157,8 +157,6 @@ try {
       "new ClientPushManager('key')",
       'void (undefined as unknown as PushSubscriptionData)',
       'void WebPushManager',
-      'void createPushNotificationEndpoints',
-      'void createPushSubscriptionsCollection',
       'void (undefined as unknown as PushSubscription)',
       'void (undefined as unknown as NotificationChannel)',
       'void (undefined as unknown as WebPushConfig)',
@@ -187,8 +185,12 @@ try {
       '',
       "const rsc = await import('@xtr-dev/payload-notifications/rsc')",
       "assertExport(rsc, 'WebPushManager', 'function', './rsc')",
-      "assertExport(rsc, 'createPushNotificationEndpoints', 'function', './rsc')",
-      "assertExport(rsc, 'createPushSubscriptionsCollection', 'function', './rsc')",
+      // The collection and endpoint factories are internal: the plugin
+      // registers what they build, and a host that called them next to the
+      // plugin would register the push-subscriptions collection twice.
+      "for (const name of ['createPushNotificationEndpoints', 'createPushSubscriptionsCollection']) {",
+      "  if (name in rsc) throw new Error(`'./rsc' exports '${name}', which is internal to the plugin`)",
+      '}',
       '',
       "console.log('Runtime ESM import check passed for \\'.\\', \\'./client\\', and \\'./rsc\\' against the packed tarball.')",
       '',

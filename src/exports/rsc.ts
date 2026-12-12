@@ -3,8 +3,6 @@
  * Import from '@xtr-dev/payload-notifications/rsc'
  */
 
-export { createPushSubscriptionsCollection } from '../collections/push-subscriptions.js'
-export { createPushNotificationEndpoints } from '../endpoints/push-notifications.js'
 // Re-export types that are useful on the server side
 export type {
   NotificationsPluginOptions,
