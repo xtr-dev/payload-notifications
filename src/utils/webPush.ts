@@ -28,6 +28,8 @@ export class PushSubscriptionOwnershipError extends Error {
  * which an `exists: false` query does not match, while the SQL adapters keep
  * no rows for it. On Postgres the stored values are an enum of the configured
  * channel ids, so a query can also only compare against those ids.
+ *
+ * @internal Exported for the unit tests; not reachable from a package entry point.
  */
 export function subscriptionReceivesChannel(
   subscription: { channels?: null | string[] },

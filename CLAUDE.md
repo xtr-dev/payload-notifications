@@ -8,6 +8,7 @@ Payload 3 plugin: a `notifications` collection (personal and broadcast, channels
 pnpm install
 pnpm dev                     # dev app in dev/ (Next + SQLite at ./dev.db), admin dev@payloadcms.com / test
 pnpm lint                    # eslint
+pnpm knip                    # unused files, exports and dependencies (knip.jsonc)
 pnpm test:int                # all vitest suites: dev/*int.spec.ts and src/**/*.spec.ts
 pnpm test:unit               # src/**/*.spec.ts only
 pnpm build                   # tsc types + swc + dist/sw.js

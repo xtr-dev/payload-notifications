@@ -39,6 +39,8 @@ export const NOT_A_USERS_USER = {
 /**
  * The admin rule used when the `isAdmin` option is not set: a document of the
  * `users` collection whose `role` is exactly `'admin'`.
+ *
+ * @internal Exported for the unit tests; not reachable from a package entry point.
  */
 export const defaultIsAdmin: NonNullable<NotificationsPluginOptions['isAdmin']> = ({ req }) =>
   recipientUserId(req) !== null && (req.user as { role?: unknown }).role === 'admin'

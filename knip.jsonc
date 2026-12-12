@@ -1,0 +1,33 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  // The package entry points (`.`, `./client`, `./rsc`) come from `exports` in
+  // package.json, the test files from vitest.config.js and playwright.config.js,
+  // and scripts/*.mjs from the package.json scripts that run them. Only the dev
+  // app needs to be listed: it lives in dev/, where knip's Next.js plugin does
+  // not look.
+  "entry": [
+    // Payload loads this through PAYLOAD_CONFIG_PATH and the `@payload-config` alias.
+    "dev/payload.config.ts",
+    // Next.js App Router files, loaded by file name convention.
+    "dev/app/**/{layout,page,not-found,route}.{ts,tsx}",
+    // Static file Next.js serves at /sw.js; the browser registers it as the
+    // service worker, so nothing imports it.
+    "dev/public/sw.js"
+  ],
+  "project": ["src/**/*.{ts,tsx}!", "dev/**/*.{ts,tsx,js,mjs}", "scripts/**/*.mjs"],
+  "ignore": [
+    // Written by `pnpm dev:generate-types`. Nothing imports it: dev/tsconfig.json
+    // includes it, and its `declare module 'payload'` block types the dev app.
+    "dev/payload-types.ts"
+  ],
+  "ignoreIssues": {
+    // The plugin is exported both by name and as the default export, on
+    // purpose: both forms are public API.
+    "src/index.ts": ["duplicates"]
+  },
+  "ignoreDependencies": [
+    // No script runs it: editors format with it through .prettierrc.json
+    // (see .vscode/settings.json).
+    "prettier"
+  ]
+}
