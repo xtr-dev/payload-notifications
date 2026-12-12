@@ -40,6 +40,10 @@
     "declarationMap": false,
     "allowJs": true,
     "incremental": true,
+    // Without this the build info lands in the inherited outDir, as
+    // dist/dev/tsconfig.tsbuildinfo, and `pnpm build` after a dev type-check
+    // would pack it into the published tarball.
+    "tsBuildInfoFile": "./tsconfig.tsbuildinfo",
     "isolatedModules": true,
     "jsx": "preserve",
     "plugins": [

@@ -6,7 +6,7 @@ import { whenResolved } from '../access.js'
  * The fields that hold a personal notification's read state. A recipient may
  * always update these on their own notification.
  */
-export const READ_STATE_FIELDS = ['isRead', 'readAt'] as const
+const READ_STATE_FIELDS = ['isRead', 'readAt'] as const
 
 /**
  * The fields that decide who can see a notification. They can never be made

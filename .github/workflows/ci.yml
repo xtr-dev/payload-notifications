@@ -26,6 +26,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # Same commands as the `check` input of release.yml, plus typecheck.
       - run: pnpm lint
+      # Unused files, exports and dependencies, in default and production mode (knip.jsonc).
+      - run: pnpm knip
       - run: pnpm exec tsc --noEmit
       - run: pnpm exec tsc --noEmit -p dev/tsconfig.json
       - run: pnpm test:int

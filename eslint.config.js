@@ -2,31 +2,13 @@
 
 import payloadEsLintConfig from '@payloadcms/eslint-config'
 
-export const defaultESLintIgnores = [
-  '**/.temp',
-  '**/.*', // ignore all dotfiles
-  '**/.git',
-  '**/.hg',
-  '**/.pnp.*',
-  '**/.svn',
-  '**/playwright.config.ts',
-  '**/vitest.config.js',
-  '**/tsconfig.tsbuildinfo',
-  '**/README.md',
-  '**/eslint.config.js',
-  '**/payload-types.ts',
-  '**/dist/',
-  '**/.yarn/',
-  '**/build/',
-  '**/node_modules/',
-  '**/temp/',
-]
-
 export default [
   // Next.js writes the dev app's compiled bundles to dev/.next. Linting those
   // generated files makes `pnpm lint` run for minutes, so the directory is
-  // excluded wherever it appears. An object with only `ignores` applies globally.
-  { ignores: ['**/.next/'] },
+  // excluded wherever it appears. dist/ is the package's build output; without
+  // the exclusion `pnpm lint` fails after `pnpm build`, because the compiled
+  // files belong to no tsconfig. An object with only `ignores` applies globally.
+  { ignores: ['**/.next/', 'dist/'] },
   ...payloadEsLintConfig,
   {
     rules: {

@@ -21,6 +21,8 @@ const INLINE_NODE_TYPES = new Set(['autolink', 'code-highlight', 'linebreak', 'l
  * block nodes (paragraphs, headings, list items, quotes, table cells) and
  * line breaks are separated by a single space. Runs of whitespace are
  * collapsed, since the result is a one-line excerpt for a push body.
+ *
+ * @internal Exported for the unit tests; not reachable from a package entry point.
  */
 export function extractTextFromRichText(richText: any): string {
   if (!richText) {return ''}
@@ -59,7 +61,7 @@ function renderNode(node: any): string {
 /**
  * Truncate text to a maximum length with ellipsis
  */
-export function truncateText(text: string, maxLength: number = 100): string {
+function truncateText(text: string, maxLength: number = 100): string {
   if (!text || text.length <= maxLength) {return text}
   return text.substring(0, maxLength - 3) + '...'
 }
