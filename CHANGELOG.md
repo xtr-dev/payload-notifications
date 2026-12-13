@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.5.1](https://github.com/xtr-dev/payload-notifications/compare/v0.5.0...v0.5.1) - 2026-12-13
+
+### Fixes
+- make the admin descriptions of Recipient and Channel say what the plugin does ([#76](https://github.com/xtr-dev/payload-notifications/issues/76)) ([191b6f3](https://github.com/xtr-dev/payload-notifications/commit/191b6f3425b610cee0202bc8c973861da198863c))
+
 ## [0.5.0](https://github.com/xtr-dev/payload-notifications/compare/v0.4.2...v0.5.0) - 2026-12-12
 
 ### Breaking
