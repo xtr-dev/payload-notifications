@@ -285,3 +285,41 @@ describe('readAt follows isRead on a plain update', () => {
     expect((await storedNotification(notification.id)).readAt ?? null).toBeNull()
   })
 })
+
+// The help texts under Recipient and Channel are what an editor in the admin panel has to go on
+// when composing a notification, so they must describe what the plugin does: an opt-out does
+// not keep a notification out of the user's list, and a notification without a recipient is a
+// broadcast.
+describe('the admin descriptions of Recipient and Channel', () => {
+  const description = (name: string) => {
+    const field = payload.collections.notifications.config.fields.find(
+      (candidate) => 'name' in candidate && candidate.name === name,
+    ) as { admin?: { description?: unknown } } | undefined
+    return String(field?.admin?.description)
+  }
+
+  test('Channel does not promise that only subscribers receive the notification', async () => {
+    // The member opted out of `marketing` before this notification was sent
+    const promotion = await payload.create({
+      collection: 'notifications',
+      data: { channel: 'marketing', message: message('Autumn sale'), recipient: member.doc.id as number, title: 'Promotion' },
+    })
+    const listed = await rest(config, 'GET', '/notifications?depth=0&limit=100', { token: member.token })
+    expect(listed.json.docs.map((doc: any) => doc.id)).toContain(promotion.id)
+
+    expect(description('channel')).not.toMatch(/only subscribers/i)
+    expect(description('channel')).toMatch(/opt(ed)? out/i)
+    expect(description('channel')).toMatch(/inbox/i)
+  })
+
+  test('Recipient says that leaving it empty makes a broadcast', async () => {
+    const withoutRecipient = await payload.create({
+      collection: 'notifications',
+      data: { message: message('No recipient'), title: 'Without recipient' },
+    })
+    expect(withoutRecipient.audience).toBe('broadcast')
+
+    expect(description('recipient')).not.toMatch(/custom recipient fields/i)
+    expect(description('recipient')).toMatch(/broadcast/i)
+  })
+})

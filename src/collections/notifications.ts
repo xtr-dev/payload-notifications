@@ -103,7 +103,7 @@ export function createNotificationsCollection(options: NotificationsPluginOption
       name: 'recipient',
       type: 'relationship',
       admin: {
-        description: 'The user who should receive this notification (optional if using custom recipient fields)',
+        description: 'The user this notification is for. Without a recipient the notification is a broadcast that every user can see, unless Audience is set to "Recipient only".',
       },
       label: 'Recipient',
       relationTo: 'users',
@@ -127,7 +127,7 @@ export function createNotificationsCollection(options: NotificationsPluginOption
       name: 'channel',
       type: 'select',
       admin: {
-        description: 'The notification channel - only subscribers to this channel will receive the notification',
+        description: 'The category of this notification. By default a recipient who opted out of this channel gets no web push for it. The notification still appears in their inbox unless the site filters the inbox on opt-outs.',
         position: 'sidebar',
       },
       label: 'Channel',
