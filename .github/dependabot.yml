@@ -49,6 +49,21 @@ updates:
       - dependency-name: '@types/node'
         update-types:
           - version-update:semver-major
+      # web-push majors (owner decision, 2026-12-13: stay on web-push 3). web-push is a
+      # runtime dependency, so its range is what hosts install. 4.0.0 is a rewrite to ESM
+      # and class syntax; the plugin's imports and four integration tests that spy on the
+      # old default export have to be adapted, and there are no @types/web-push for 4.
+      # Lift both entries when (1) a web-push 4.0.x patch release exists, and (2) the
+      # upgrade pull request includes one real push delivered to a browser (in the
+      # showcase), because the test suite mocks the push services.
+      # Only version updates are ignored: Dependabot skips `update-types` entries when it
+      # looks for a security update, so a fix for an advisory on web-push 3 still arrives.
+      - dependency-name: web-push
+        update-types:
+          - version-update:semver-major
+      - dependency-name: '@types/web-push'
+        update-types:
+          - version-update:semver-major
     groups:
       security:
         applies-to: security-updates
