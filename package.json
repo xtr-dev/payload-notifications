@@ -74,7 +74,7 @@
     "@payloadcms/next": "3.94.2",
     "@payloadcms/richtext-lexical": "3.94.2",
     "@swc/cli": "0.8.2",
-    "@types/node": "^22.20.7",
+    "@types/node": "^26.6.12",
     "@types/react": "19.1.8",
     "@types/react-dom": "19.1.6",
     "cross-env": "^7.0.3",
