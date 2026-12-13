@@ -15,9 +15,8 @@ overrides:
   happy-dom@<21.0.4: ^21.0.4
   # @payloadcms/db-sqlite > drizzle-kit > @esbuild-kit/* pins esbuild 0.18.
   esbuild@<0.25.0: ^0.25.0
-  # @swc/cli > @xhmikosr/bin-wrapper > @xhmikosr/downloader pins file-type 20.
-  file-type@>=13.0.0 <21.3.2: ^21.3.2
   # @payloadcms/eslint-config bundles an eslint that pins @eslint/plugin-kit 0.2.
   '@eslint/plugin-kit@<0.3.4': ^0.3.4
-  # @payloadcms/eslint-config bundles a typescript-eslint that pins minimatch 9.
-  minimatch@>=7.0.0 <11.0.1: ^11.0.1
+  # @payloadcms/eslint-config bundles a typescript-eslint that pins minimatch 9,
+  # which has no fixed release. 11.0.10 is the first version without an advisory.
+  minimatch@>=7.0.0 <11.0.1: ^11.0.10
