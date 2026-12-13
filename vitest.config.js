@@ -17,6 +17,10 @@ export default defineConfig(() => {
       }),
     ],
     test: {
+      // vitest 5 clears every mock's recorded calls before each test by default. These
+      // suites start Payload once in beforeAll and assert afterwards on what was called
+      // during that start, so the calls have to survive until the test reads them.
+      clearMocks: false,
       environment: 'node',
       hookTimeout: 30_000,
       // src/**/*.spec.ts are the unit tests selected by `pnpm test:unit`
