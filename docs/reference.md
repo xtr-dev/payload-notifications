@@ -50,7 +50,9 @@ if (errors.length > 0) payload.logger.error({ errors, msg: 'Some notifications w
 
 ## Exports
 
-`@xtr-dev/payload-notifications` exports `notificationsPlugin` (also the default export), the [server helpers](https://github.com/xtr-dev/payload-notifications/blob/main/docs/channels.md#server-helpers) with `UnknownChannelError`, and `CHANNEL_SUBSCRIPTIONS_SLUG`, the string `'channel-subscriptions'`. Its types are `NotificationsPluginOptions`, `NotificationChannel` (one entry of `channels`), `NotificationAudience` (`'user' | 'broadcast'`), `ChannelSubscriptionState` (a channel with `subscribed`, as the helpers return it), `ChannelSubscriptionUser` (a user document or id, as the helpers accept it), `WebPushConfig` and `PushNotificationContent` (what `webPush.transformNotification` returns).
+`@xtr-dev/payload-notifications` exports `notificationsPlugin` (also the default export), the [server helpers](https://github.com/xtr-dev/payload-notifications/blob/main/docs/channels.md#server-helpers) with `UnknownChannelError`, and `CHANNEL_SUBSCRIPTIONS_SLUG`, the string `'channel-subscriptions'`.
+
+The main entry also exports these types: `NotificationsPluginOptions`, `NotificationChannel` (one entry of `channels`), `NotificationAudience` (`'user' | 'broadcast'`), `ChannelSubscriptionState` (a channel with `subscribed`, as the helpers return it), `ChannelSubscriptionUser` (a user document or id, as the helpers accept it), `WebPushConfig` and `PushNotificationContent` (what `webPush.transformNotification` returns).
 
 The `/client`, `/rsc` and `/sw.js` entry points are for web push and are listed in [WEBPUSH.md](https://github.com/xtr-dev/payload-notifications/blob/main/WEBPUSH.md#exports).
 
