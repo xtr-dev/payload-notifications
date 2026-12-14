@@ -56,8 +56,13 @@ const { docs } = await payload.find({
 
 The `where` is there for admins. An admin (by default a `users` document with `role: 'admin'`) may read every user's personal notifications, so without it an admin's inbox contains everyone's. For other users the result is the same with or without it.
 
+## Live demo
+
+[Kiln](https://kiln.xtr.dev/) is a demo site for a made-up ceramics studio, built on Payload with this plugin and five other xtr-dev plugins. A signed-in member has a notification inbox in My studio and a bell with the unread count in the site header, and can switch off two of the four channels (Class reminders and Studio news) in their settings. [/login](https://kiln.xtr.dev/login) has a demo account picker. [/showcase#notifications](https://kiln.xtr.dev/showcase#notifications) shows how it is wired, and the plugin is configured in [`src/plugins/notifications.ts`](https://github.com/xtr-dev/payload-showcase/blob/main/src/plugins/notifications.ts).
+
 ## Contents
 
+- [Live demo](#live-demo)
 - [Requirements](#requirements)
 - [Quick start](#quick-start)
 - [Access](#access)
