@@ -3,6 +3,128 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "0.6.0",
+      "date": "2026-12-14",
+      "commit": "fce8a7a",
+      "breaking": true,
+      "groups": {
+        "breaking": [
+          {
+            "type": "feat",
+            "scope": null,
+            "description": "require Node.js ^22.23.5, ^24.22.3 or >=26.13.1 (#89)",
+            "commit": "707fe7a",
+            "hash": "707fe7a0ecb99528bb4972abd824797845cc171b",
+            "breaking": true,
+            "notes": []
+          }
+        ],
+        "features": [
+          {
+            "type": "feat",
+            "scope": null,
+            "description": "require Node.js ^22.23.5, ^24.22.3 or >=26.13.1 (#89)",
+            "commit": "707fe7a",
+            "hash": "707fe7a0ecb99528bb4972abd824797845cc171b",
+            "breaking": true,
+            "notes": []
+          }
+        ],
+        "other": [
+          {
+            "type": "docs",
+            "scope": null,
+            "description": "name the 0.6.0 section in the upgrade guide (#93)",
+            "commit": "fce8a7a",
+            "hash": "fce8a7a008d1ae29db733db9b56807550867a011",
+            "breaking": false,
+            "notes": []
+          },
+          {
+            "type": "ci",
+            "scope": null,
+            "description": "keep web-push on 3 until the plugin is adapted to web-push 4 (#92)",
+            "commit": "943e355",
+            "hash": "943e355e0835589af5760d3f4c7d884bfcd7079e",
+            "breaking": false,
+            "notes": []
+          },
+          {
+            "type": "chore",
+            "scope": "deps-dev",
+            "description": "bump @types/node from 22.20.7 to 22.20.8 in the development group across 1 directory (#90)",
+            "commit": "f05a603",
+            "hash": "f05a60381cf979ae2f89bf87542c29efce646072",
+            "breaking": false,
+            "notes": []
+          },
+          {
+            "type": "ci",
+            "scope": null,
+            "description": "ignore majors that Dependabot cannot land yet (#88)",
+            "commit": "60047b4",
+            "hash": "60047b42c70baa3dfcbb1d42bc455d6e72bc1afc",
+            "breaking": false,
+            "notes": []
+          },
+          {
+            "type": "chore",
+            "scope": "deps-dev",
+            "description": "move to vitest 5, TypeScript 5.9.3 and current dev tools (#87)",
+            "commit": "86eb482",
+            "hash": "86eb482d4fdddba18c3c128fba94732d0b56fe1a",
+            "breaking": false,
+            "notes": []
+          },
+          {
+            "type": "chore",
+            "scope": "deps-dev",
+            "description": "bump the development group across 1 directory with 7 updates (#83)",
+            "commit": "ee15b30",
+            "hash": "ee15b309e66d4d4229bd9a10a8a295c9fb8112b6",
+            "breaking": false,
+            "notes": []
+          },
+          {
+            "type": "chore",
+            "scope": "deps",
+            "description": "bump the actions group across 1 directory with 3 updates (#79)",
+            "commit": "55592c5",
+            "hash": "55592c5ba8883413a8062a4b2e1ec327150d10b7",
+            "breaking": false,
+            "notes": []
+          },
+          {
+            "type": "ci",
+            "scope": null,
+            "description": "leave Payload version updates out of Dependabot (#81)",
+            "commit": "be737f1",
+            "hash": "be737f13a43c4838f875a9c823c681176b9b5bbd",
+            "breaking": false,
+            "notes": []
+          },
+          {
+            "type": "chore",
+            "scope": "deps",
+            "description": "clear the open Dependabot alerts (development-only) (#78)",
+            "commit": "d1ed0dd",
+            "hash": "d1ed0ddc8c4ecdc66ab176fb580ae978e158f645",
+            "breaking": false,
+            "notes": []
+          },
+          {
+            "type": "ci",
+            "scope": null,
+            "description": "limit the PR workflow's token, skip the review when its secret is absent, add Dependabot configuration (#77)",
+            "commit": "6bf3645",
+            "hash": "6bf3645ffc147860e81ea3c353b2d7615b1e468c",
+            "breaking": false,
+            "notes": []
+          }
+        ]
+      }
+    },
+    {
       "version": "0.5.1",
       "date": "2026-12-13",
       "commit": "191b6f3",
@@ -523,254 +645,6 @@
             "commit": "ed1a13c",
             "hash": "ed1a13c165ef9b2920c67f45a50c32d76329fe07",
             "breaking": true,
-            "notes": []
-          }
-        ]
-      }
-    },
-    {
-      "version": "0.1.0",
-      "date": "2026-11-25",
-      "commit": "8aacdea",
-      "breaking": true,
-      "groups": {
-        "breaking": [
-          {
-            "type": "security",
-            "scope": "access",
-            "description": "scope notification update access and limit non-admins to read flags (#11)",
-            "commit": "0f77c56",
-            "hash": "0f77c563d1ee557cfb3eac0e082a04eb2d1b6c6f",
-            "breaking": true,
-            "notes": []
-          }
-        ],
-        "fixes": [
-          {
-            "type": "security",
-            "scope": "access",
-            "description": "scope notification update access and limit non-admins to read flags (#11)",
-            "commit": "0f77c56",
-            "hash": "0f77c563d1ee557cfb3eac0e082a04eb2d1b6c6f",
-            "breaking": true,
-            "notes": []
-          },
-          {
-            "type": "fix",
-            "scope": "push",
-            "description": "register the /track endpoint and stop documenting /send and /test (#17)",
-            "commit": "324151c",
-            "hash": "324151c37ab7cf45ca9c194b9ae75a23e7dea061",
-            "breaking": false,
-            "notes": []
-          },
-          {
-            "type": "fix",
-            "scope": null,
-            "description": "make push-subscriptions admin-only while web push is disabled",
-            "commit": "daed0e9",
-            "hash": "daed0e90ba8135139b748d4f9c93c4d42a818eb5",
-            "breaking": false,
-            "notes": []
-          },
-          {
-            "type": "fix",
-            "scope": null,
-            "description": "ship a classic plain-JS service worker with configurable icon/badge",
-            "commit": "31dd1e0",
-            "hash": "31dd1e0bde1dc1697ff975f09e9b35653c0e9d18",
-            "breaking": false,
-            "notes": []
-          },
-          {
-            "type": "fix",
-            "scope": null,
-            "description": "always register the push-subscriptions collection",
-            "commit": "6b2a869",
-            "hash": "6b2a869d5783f143593477968620ecfbabf9b644",
-            "breaking": false,
-            "notes": []
-          },
-          {
-            "type": "fix",
-            "scope": null,
-            "description": "reject subscribe when the endpoint belongs to another user",
-            "commit": "2e5c642",
-            "hash": "2e5c6428a1fd2536c10c14a76224efc6b03dec72",
-            "breaking": false,
-            "notes": []
-          },
-          {
-            "type": "fix",
-            "scope": null,
-            "description": "bind push-subscription user to requester; bump to 0.0.6",
-            "commit": "43afe11",
-            "hash": "43afe11781fd3660f27a33934db026f511da5fc4",
-            "breaking": false,
-            "notes": []
-          },
-          {
-            "type": "fix",
-            "scope": null,
-            "description": "scope push-subscriptions read/update/delete access to owner",
-            "commit": "7479377",
-            "hash": "7479377e2319f99fa56a8bca04b6f55b15d96c5d",
-            "breaking": false,
-            "notes": []
-          },
-          {
-            "type": "fix",
-            "scope": null,
-            "description": "add NodeNext consumer type-check, fix root-entry extensionless imports",
-            "commit": "90d0fbe",
-            "hash": "90d0fbe68e5fa718831db6fa23e5dcd4de1d12b1",
-            "breaking": false,
-            "notes": []
-          },
-          {
-            "type": "fix",
-            "scope": null,
-            "description": "wire published-exports/unit tests into CI, fix type-only import extensions",
-            "commit": "3ff443d",
-            "hash": "3ff443d47426a0e03dfeae876819c1e95970c00e",
-            "breaking": false,
-            "notes": []
-          },
-          {
-            "type": "fix",
-            "scope": null,
-            "description": "make rsc export ESM-compatible",
-            "commit": "8bda484",
-            "hash": "8bda48489dad03eb974cae12601fd7bc9a382347",
-            "breaking": false,
-            "notes": []
-          },
-          {
-            "type": "fix",
-            "scope": null,
-            "description": "make client hook ESM-compatible",
-            "commit": "160e4ea",
-            "hash": "160e4eac8be69d060bbfcf06bbacde2083503588",
-            "breaking": false,
-            "notes": []
-          },
-          {
-            "type": "fix",
-            "scope": null,
-            "description": "emit browser-valid service worker code",
-            "commit": "f3462e9",
-            "hash": "f3462e97e7e8644af9a12ad915b4581f22fefa5d",
-            "breaking": false,
-            "notes": []
-          }
-        ],
-        "other": [
-          {
-            "type": "ci",
-            "scope": null,
-            "description": "release through the shared workflow with xtr-dev/changelog (#39)",
-            "commit": "8aacdea",
-            "hash": "8aacdea7df9dafb45594ad984026cbba1f45e8e4",
-            "breaking": false,
-            "notes": []
-          },
-          {
-            "type": "test",
-            "scope": null,
-            "description": "verify dist/sw.js is a classic worker in test:published-exports",
-            "commit": "f348cd7",
-            "hash": "f348cd736832988100f58bf8062b0abfa845b9b6",
-            "breaking": false,
-            "notes": []
-          },
-          {
-            "type": "ci",
-            "scope": null,
-            "description": "run tests and build on every push to main, not only on a release",
-            "commit": "f722ecf",
-            "hash": "f722ecf03ba81413df438a2f2c1d3b57a3b2264c",
-            "breaking": false,
-            "notes": []
-          },
-          {
-            "type": "ci",
-            "scope": null,
-            "description": "check the version only when a PR releases",
-            "commit": "cd5487b",
-            "hash": "cd5487bbd8d7eac3f809d7327ad3841ba394b199",
-            "breaking": false,
-            "notes": []
-          },
-          {
-            "type": "docs",
-            "scope": null,
-            "description": "Fix CLAUDE.md build process claim to match ESM-only build",
-            "commit": "8def46f",
-            "hash": "8def46fde60e43a27eac550980987338af0c96cb",
-            "breaking": false,
-            "notes": []
-          },
-          {
-            "type": "test",
-            "scope": null,
-            "description": "cover unsubscribe endpoint's auth/ownership behavior",
-            "commit": "da55edf",
-            "hash": "da55edf5524ae6325f5fa9b04afb9a85a6fec6fb",
-            "breaking": false,
-            "notes": []
-          },
-          {
-            "type": "test",
-            "scope": null,
-            "description": "add contract test for serviceWorkerCode classic-script shape",
-            "commit": "fea3557",
-            "hash": "fea35574f5836494e6d807e5e3f9620527eb5c8e",
-            "breaking": false,
-            "notes": []
-          },
-          {
-            "type": "docs",
-            "scope": null,
-            "description": "fix unrunnable WEBPUSH/README samples flagged in review",
-            "commit": "8dc1d38",
-            "hash": "8dc1d380222583ea68dca951a279d48e17de723f",
-            "breaking": false,
-            "notes": []
-          },
-          {
-            "type": "docs",
-            "scope": null,
-            "description": "fix basic plugin usage example",
-            "commit": "d04090d",
-            "hash": "d04090d2255f3dad9d723cfc80ac006dce609783",
-            "breaking": false,
-            "notes": []
-          },
-          {
-            "type": "docs",
-            "scope": null,
-            "description": "fix stale attachments/relationship claims in README, WEBPUSH, dev docs",
-            "commit": "7b683c8",
-            "hash": "7b683c8abc87b42e793fee5f4419483306304fb3",
-            "breaking": false,
-            "notes": []
-          },
-          {
-            "type": "docs",
-            "scope": null,
-            "description": "fix remaining stale relationship-system claims in CLAUDE.md",
-            "commit": "36f1828",
-            "hash": "36f1828231b77c8cf1ebb3f45f9cc7a7d417fb93",
-            "breaking": false,
-            "notes": []
-          },
-          {
-            "type": "docs",
-            "scope": null,
-            "description": "update plugin architecture guide",
-            "commit": "d5837e6",
-            "hash": "d5837e68aa3115cfc615b1aafc636991beeecf0f",
-            "breaking": false,
             "notes": []
           }
         ]

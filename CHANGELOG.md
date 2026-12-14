@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.6.0](https://github.com/xtr-dev/payload-notifications/compare/v0.5.1...v0.6.0) - 2026-12-14
+
+### Breaking
+- require Node.js ^22.23.5, ^24.22.3 or >=26.13.1 ([#89](https://github.com/xtr-dev/payload-notifications/issues/89)) ([707fe7a](https://github.com/xtr-dev/payload-notifications/commit/707fe7a0ecb99528bb4972abd824797845cc171b))
+
+### Other
+- name the 0.6.0 section in the upgrade guide ([#93](https://github.com/xtr-dev/payload-notifications/issues/93)) ([fce8a7a](https://github.com/xtr-dev/payload-notifications/commit/fce8a7a008d1ae29db733db9b56807550867a011))
+- keep web-push on 3 until the plugin is adapted to web-push 4 ([#92](https://github.com/xtr-dev/payload-notifications/issues/92)) ([943e355](https://github.com/xtr-dev/payload-notifications/commit/943e355e0835589af5760d3f4c7d884bfcd7079e))
+- **deps-dev:** bump @types/node from 22.20.7 to 22.20.8 in the development group across 1 directory ([#90](https://github.com/xtr-dev/payload-notifications/issues/90)) ([f05a603](https://github.com/xtr-dev/payload-notifications/commit/f05a60381cf979ae2f89bf87542c29efce646072))
+- ignore majors that Dependabot cannot land yet ([#88](https://github.com/xtr-dev/payload-notifications/issues/88)) ([60047b4](https://github.com/xtr-dev/payload-notifications/commit/60047b42c70baa3dfcbb1d42bc455d6e72bc1afc))
+- **deps-dev:** move to vitest 5, TypeScript 5.9.3 and current dev tools ([#87](https://github.com/xtr-dev/payload-notifications/issues/87)) ([86eb482](https://github.com/xtr-dev/payload-notifications/commit/86eb482d4fdddba18c3c128fba94732d0b56fe1a))
+- **deps-dev:** bump the development group across 1 directory with 7 updates ([#83](https://github.com/xtr-dev/payload-notifications/issues/83)) ([ee15b30](https://github.com/xtr-dev/payload-notifications/commit/ee15b309e66d4d4229bd9a10a8a295c9fb8112b6))
+- **deps:** bump the actions group across 1 directory with 3 updates ([#79](https://github.com/xtr-dev/payload-notifications/issues/79)) ([55592c5](https://github.com/xtr-dev/payload-notifications/commit/55592c5ba8883413a8062a4b2e1ec327150d10b7))
+- leave Payload version updates out of Dependabot ([#81](https://github.com/xtr-dev/payload-notifications/issues/81)) ([be737f1](https://github.com/xtr-dev/payload-notifications/commit/be737f13a43c4838f875a9c823c681176b9b5bbd))
+- **deps:** clear the open Dependabot alerts (development-only) ([#78](https://github.com/xtr-dev/payload-notifications/issues/78)) ([d1ed0dd](https://github.com/xtr-dev/payload-notifications/commit/d1ed0ddc8c4ecdc66ab176fb580ae978e158f645))
+- limit the PR workflow's token, skip the review when its secret is absent, add Dependabot configuration ([#77](https://github.com/xtr-dev/payload-notifications/issues/77)) ([6bf3645](https://github.com/xtr-dev/payload-notifications/commit/6bf3645ffc147860e81ea3c353b2d7615b1e468c))
+
 ## [0.5.1](https://github.com/xtr-dev/payload-notifications/compare/v0.5.0...v0.5.1) - 2026-12-13
 
 ### Fixes
