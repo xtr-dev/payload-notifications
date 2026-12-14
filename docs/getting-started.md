@@ -6,7 +6,9 @@
    pnpm add @xtr-dev/payload-notifications
    ```
 
-2. Add the plugin to your Payload config and decide who is an admin. An admin can read, create, update and delete all notification data of every user, through the API and the admin panel. By default that is a `users` document whose `role` is exactly `'admin'`. The plugin does not add the field, so the config below does, and it lets only admins set it. If your project already has roles of its own, leave the field out and set the [`isAdmin` option](https://github.com/xtr-dev/payload-notifications/blob/main/docs/access.md#using-a-different-admin-rule) instead.
+2. Add the plugin to your Payload config and decide who is an admin. An admin can read, create, update and delete all notification data of every user, through the API and the admin panel.
+
+   By default that is a `users` document whose `role` is exactly `'admin'`. The plugin does not add the field, so the config below does, and it lets only admins set it. If your project already has roles of its own, leave the field out and set the [`isAdmin` option](https://github.com/xtr-dev/payload-notifications/blob/main/docs/access.md#using-a-different-admin-rule) instead.
 
    ```typescript
    import type { FieldAccess } from 'payload'

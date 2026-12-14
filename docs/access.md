@@ -2,7 +2,11 @@
 
 An **admin** may read, create, update and delete all notification data. By default an admin is a document of the `users` collection with `role === 'admin'`. The same check is used in all four collections.
 
-A signed-in user of another auth collection is not a recipient and, by default, not an admin. Their requests to the four collections and to the plugin's [read](https://github.com/xtr-dev/payload-notifications/blob/main/docs/inbox.md#marking-read-and-unread) and [subscription](https://github.com/xtr-dev/payload-notifications/blob/main/docs/channels.md#subscription-endpoints) endpoints get 403, also when their id equals the id of a `users` document. The plugin tells the auth collections apart by the `collection` property of the user. Payload sets it on the user of a request and, in the tested version 3.94.2, on the auth documents that `find`, `findByID`, `create` and `login` return. Server code that passes its own `user` object to the Local API can leave the property out for a `users` document. A document of another auth collection passed without it, such as a hand-built `{ id }`, is treated as the `users` document with the same id and gets that user's notifications.
+A signed-in user of another auth collection is not a recipient and, by default, not an admin. Their requests to the four collections and to the plugin's [read](https://github.com/xtr-dev/payload-notifications/blob/main/docs/inbox.md#marking-read-and-unread) and [subscription](https://github.com/xtr-dev/payload-notifications/blob/main/docs/channels.md#subscription-endpoints) endpoints get 403, also when their id equals the id of a `users` document.
+
+The plugin tells the auth collections apart by the `collection` property of the user. Payload sets it on the user of a request and, in the tested version 3.94.2, on the auth documents that `find`, `findByID`, `create` and `login` return.
+
+Server code that passes its own `user` object to the Local API can leave the property out for a `users` document. A document of another auth collection passed without it, such as a hand-built `{ id }`, is treated as the `users` document with the same id and gets that user's notifications.
 
 | If your project has | What happens |
 |---|---|
