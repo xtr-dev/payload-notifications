@@ -27,7 +27,7 @@ To try it, open `/demo`, enable notifications, then create a notification in the
 
 ### On Postgres or MongoDB
 
-CI runs on SQLite only. To run the same specs on another database, install its adapter in your checkout without committing it, and set `TEST_DATABASE_URL`:
+CI runs these specs on SQLite only. To run the same specs on another database, install its adapter in your checkout without committing it, and set `TEST_DATABASE_URL`:
 
 ```bash
 pnpm add -D @payloadcms/db-postgres@3.94.2   # or @payloadcms/db-mongodb, same version as payload
@@ -40,3 +40,16 @@ TEST_DATABASE_URL='mongodb://127.0.0.1:27017/notifications?replicaSet=rs0' pnpm 
 ```
 
 Each spec uses a database of its own, named after the one in the URL plus the spec name (`notifications_dev`, `notifications_access`, ...), and **empties it when it connects**. Point the URL at a server you use for tests only. The suite has been run this way on Postgres 16 and on MongoDB 7 as a single-node replica set.
+
+### Upgrade test
+
+`pnpm test:upgrade` builds the plugin and runs the upgrade test that the xtr-dev plugins share. A host application gets the last published version of the plugin, which creates the schema and stores notifications, read receipts, channel choices and push subscriptions (`upgrade-test/seed.mjs`). The build then replaces that version, the schema is brought up to date, and `upgrade-test/assert.mjs` reads every document back, checks each user's inbox and writes to each collection.
+
+```bash
+pnpm test:upgrade                              # SQLite, with migrations and with schema push
+pnpm test:upgrade --mode migrations            # one mode: migrations or push
+DATABASE_ADAPTER=mongodb pnpm test:upgrade     # starts an in-memory replica set
+DATABASE_ADAPTER=postgres pnpm test:upgrade    # starts a Postgres container with Docker
+```
+
+With `DATABASE_URI` the Postgres run uses that server and creates databases of its own on it, named `upgrade_test_…`. A failure names the phase it happened in. CI runs the test as the `Upgrade` jobs, one per database and mode. [The runner's README](https://github.com/xtr-dev/.github/blob/main/upgrade-test/README.md) describes the phases and the files in `upgrade-test/`.

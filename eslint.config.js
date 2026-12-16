@@ -7,8 +7,10 @@ export default [
   // generated files makes `pnpm lint` run for minutes, so the directory is
   // excluded wherever it appears. dist/ is the package's build output; without
   // the exclusion `pnpm lint` fails after `pnpm build`, because the compiled
-  // files belong to no tsconfig. An object with only `ignores` applies globally.
-  { ignores: ['**/.next/', 'dist/'] },
+  // files belong to no tsconfig. The scripts of the upgrade test are in no
+  // tsconfig either: they run inside a host application that the test installs.
+  // An object with only `ignores` applies globally.
+  { ignores: ['**/.next/', 'dist/', 'upgrade-test/'] },
   ...payloadEsLintConfig,
   {
     rules: {

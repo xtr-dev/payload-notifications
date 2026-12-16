@@ -14,6 +14,7 @@ pnpm test:unit               # src/**/*.spec.ts only
 pnpm build                   # tsc types + swc + dist/sw.js
 pnpm test:published-exports  # imports dist entry points, checks dist/sw.js (needs build)
 pnpm test:declarations       # NodeNext consumer type-check of dist (needs build)
+pnpm test:upgrade            # build, then upgrade a database that the last published version filled (dev/README.md)
 pnpm dev:generate-types      # regenerate dev/payload-types.ts
 ```
 
