@@ -1,0 +1,5 @@
+{
+  "adapters": ["sqlite", "postgres", "mongodb"],
+  "from": ["latest"],
+  "hostDependencies": { "@payloadcms/richtext-lexical": "$payload" }
+}
