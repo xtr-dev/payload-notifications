@@ -60,7 +60,7 @@ There is no realtime delivery. Poll the list or the unread count.
 | `POST /api/notifications/:id/read` | Marks the notification read for the signed-in user |
 | `DELETE /api/notifications/:id/read` | Marks it unread |
 
-Both respond with `{ id, isRead, readAt }` and work for personal notifications and broadcasts. A repeated request returns the same `isRead`. A repeated `POST` keeps the first `readAt` on a broadcast and sets a new one on a personal notification. In the browser:
+Both respond with `{ id, isRead, readAt }` and work for personal notifications and broadcasts. A repeated request returns the same `isRead`. A repeated `POST` keeps the first `readAt`. In the browser:
 
 ```typescript
 // `credentials: 'include'` sends the session cookie that Payload set when the user logged in.
