@@ -284,6 +284,21 @@ describe('readAt follows isRead on a plain update', () => {
     await rest(config, 'DELETE', `/notifications/${notification.id}/read`, { token: member.token })
     expect((await storedNotification(notification.id)).readAt ?? null).toBeNull()
   })
+
+  test('a repeated POST to the read endpoint keeps the first readAt of a personal notification', async () => {
+    const notification = await payload.create({
+      collection: 'notifications',
+      data: { message: message('x'), recipient: member.doc.id as number, title: 'Read twice' },
+    })
+    const first = await rest(config, 'POST', `/notifications/${notification.id}/read`, { token: member.token })
+    const firstBody = first.json
+    expect(firstBody.readAt).toBeTruthy()
+    // Wait so that a newly written readAt would differ from the first one.
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    const second = await rest(config, 'POST', `/notifications/${notification.id}/read`, { token: member.token })
+    expect(second.json.readAt).toBe(firstBody.readAt)
+    expect((await storedNotification(notification.id)).readAt).toBe(firstBody.readAt)
+  })
 })
 
 // The help texts under Recipient and Channel are what an editor in the admin panel has to go on

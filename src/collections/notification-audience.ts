@@ -196,7 +196,10 @@ async function setReadState(req: PayloadRequest, read: boolean): Promise<Respons
   const updated: any = await req.payload.update({
     id: notification.id,
     collection: 'notifications',
-    data: { isRead: read, readAt: read ? new Date().toISOString() : null },
+    // Only isRead is written: keepReadAtInStep sets readAt the first time the
+    // notification is read and keeps it on a repeated request, so the stored
+    // time stays the moment it was first read, as it does for a broadcast.
+    data: { isRead: read },
     depth: 0,
     req,
   })
