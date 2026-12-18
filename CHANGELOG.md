@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.6.1](https://github.com/xtr-dev/payload-notifications/compare/v0.6.0...v0.6.1) - 2026-12-18
+
+### Fixes
+- keep the first readAt when a personal notification is marked read again ([#101](https://github.com/xtr-dev/payload-notifications/issues/101)) ([b27ee13](https://github.com/xtr-dev/payload-notifications/commit/b27ee13a6a1327b1f094acc1313ac9936de60a19))
+
+### Other
+- pin the upgrade test to the v1 tag of the shared workflows ([#100](https://github.com/xtr-dev/payload-notifications/issues/100)) ([17f097b](https://github.com/xtr-dev/payload-notifications/commit/17f097b80de5f0c0492097f6d091ee510b3dc6a7))
+- run the shared upgrade test ([#99](https://github.com/xtr-dev/payload-notifications/issues/99)) ([ae907e6](https://github.com/xtr-dev/payload-notifications/commit/ae907e677f8deecf89bea0d584d2d1e5edd89aeb))
+- say where unreadWhere in the channels example comes from ([#98](https://github.com/xtr-dev/payload-notifications/issues/98)) ([6df1988](https://github.com/xtr-dev/payload-notifications/commit/6df1988cfe645a5db80da584aa06dcfd36cb17dd))
+- clearer wording after a full reading review ([#97](https://github.com/xtr-dev/payload-notifications/issues/97)) ([fdbc802](https://github.com/xtr-dev/payload-notifications/commit/fdbc80270aefba60178e56c671af3dafcd4f837b))
+- plainer wording, shorter paragraphs, no contractions ([#96](https://github.com/xtr-dev/payload-notifications/issues/96)) ([1181fdf](https://github.com/xtr-dev/payload-notifications/commit/1181fdff335a94960655521d0e19d565b930d5a1))
+- add a Works with section to the README ([#95](https://github.com/xtr-dev/payload-notifications/issues/95)) ([9f6112b](https://github.com/xtr-dev/payload-notifications/commit/9f6112be4476782e2a0a23252c28ae753b1e5325))
+- link the Kiln live demo and move README detail into docs pages ([#94](https://github.com/xtr-dev/payload-notifications/issues/94)) ([353277e](https://github.com/xtr-dev/payload-notifications/commit/353277eec867e4ca98ec4ff697d68c35b23d243f))
+
 ## [0.6.0](https://github.com/xtr-dev/payload-notifications/compare/v0.5.1...v0.6.0) - 2026-12-14
 
 ### Breaking

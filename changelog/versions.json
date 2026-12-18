@@ -3,6 +3,90 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "0.6.1",
+      "date": "2026-12-18",
+      "commit": "b27ee13",
+      "breaking": false,
+      "groups": {
+        "fixes": [
+          {
+            "type": "fix",
+            "scope": null,
+            "description": "keep the first readAt when a personal notification is marked read again (#101)",
+            "commit": "b27ee13",
+            "hash": "b27ee13a6a1327b1f094acc1313ac9936de60a19",
+            "breaking": false,
+            "notes": []
+          }
+        ],
+        "other": [
+          {
+            "type": "ci",
+            "scope": null,
+            "description": "pin the upgrade test to the v1 tag of the shared workflows (#100)",
+            "commit": "17f097b",
+            "hash": "17f097b80de5f0c0492097f6d091ee510b3dc6a7",
+            "breaking": false,
+            "notes": []
+          },
+          {
+            "type": "test",
+            "scope": null,
+            "description": "run the shared upgrade test (#99)",
+            "commit": "ae907e6",
+            "hash": "ae907e677f8deecf89bea0d584d2d1e5edd89aeb",
+            "breaking": false,
+            "notes": []
+          },
+          {
+            "type": "docs",
+            "scope": null,
+            "description": "say where unreadWhere in the channels example comes from (#98)",
+            "commit": "6df1988",
+            "hash": "6df1988cfe645a5db80da584aa06dcfd36cb17dd",
+            "breaking": false,
+            "notes": []
+          },
+          {
+            "type": "docs",
+            "scope": null,
+            "description": "clearer wording after a full reading review (#97)",
+            "commit": "fdbc802",
+            "hash": "fdbc80270aefba60178e56c671af3dafcd4f837b",
+            "breaking": false,
+            "notes": []
+          },
+          {
+            "type": "docs",
+            "scope": null,
+            "description": "plainer wording, shorter paragraphs, no contractions (#96)",
+            "commit": "1181fdf",
+            "hash": "1181fdff335a94960655521d0e19d565b930d5a1",
+            "breaking": false,
+            "notes": []
+          },
+          {
+            "type": "docs",
+            "scope": null,
+            "description": "add a Works with section to the README (#95)",
+            "commit": "9f6112b",
+            "hash": "9f6112be4476782e2a0a23252c28ae753b1e5325",
+            "breaking": false,
+            "notes": []
+          },
+          {
+            "type": "docs",
+            "scope": null,
+            "description": "link the Kiln live demo and move README detail into docs pages (#94)",
+            "commit": "353277e",
+            "hash": "353277eec867e4ca98ec4ff697d68c35b23d243f",
+            "breaking": false,
+            "notes": []
+          }
+        ]
+      }
+    },
+    {
       "version": "0.6.0",
       "date": "2026-12-14",
       "commit": "fce8a7a",
@@ -588,63 +672,6 @@
             "commit": "fc2adb7",
             "hash": "fc2adb70fddac52eb3bd12453dc17f822bf83c62",
             "breaking": false,
-            "notes": []
-          }
-        ]
-      }
-    },
-    {
-      "version": "0.2.0",
-      "date": "2026-11-26",
-      "commit": "936ec9b",
-      "breaking": true,
-      "groups": {
-        "breaking": [
-          {
-            "type": "fix",
-            "scope": "push",
-            "description": "link default pushes to a configurable URL and stop referencing icons the package doesn't ship (#41)",
-            "commit": "f116ef2",
-            "hash": "f116ef26bc3a50bd245a53c5ae26b0b7fe0409f3",
-            "breaking": true,
-            "notes": []
-          },
-          {
-            "type": "security",
-            "scope": "access",
-            "description": "store an explicit audience, scope read/create access, and track broadcast reads per user (#40)",
-            "commit": "ed1a13c",
-            "hash": "ed1a13c165ef9b2920c67f45a50c32d76329fe07",
-            "breaking": true,
-            "notes": []
-          }
-        ],
-        "fixes": [
-          {
-            "type": "fix",
-            "scope": "push",
-            "description": "extract text from Lexical rich text for the default push body (#42)",
-            "commit": "936ec9b",
-            "hash": "936ec9bbf3a007f1acd2f36661066f6fddbf8dc0",
-            "breaking": false,
-            "notes": []
-          },
-          {
-            "type": "fix",
-            "scope": "push",
-            "description": "link default pushes to a configurable URL and stop referencing icons the package doesn't ship (#41)",
-            "commit": "f116ef2",
-            "hash": "f116ef26bc3a50bd245a53c5ae26b0b7fe0409f3",
-            "breaking": true,
-            "notes": []
-          },
-          {
-            "type": "security",
-            "scope": "access",
-            "description": "store an explicit audience, scope read/create access, and track broadcast reads per user (#40)",
-            "commit": "ed1a13c",
-            "hash": "ed1a13c165ef9b2920c67f45a50c32d76329fe07",
-            "breaking": true,
             "notes": []
           }
         ]
