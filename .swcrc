@@ -3,7 +3,7 @@
   "exclude": [
     "\\.spec\\.ts$"
   ],
-  "sourceMaps": true,
+  "sourceMaps": false,
   "jsc": {
     "target": "esnext",
     "parser": {
